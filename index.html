@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Broadway ticket ranker</title>
+<meta name="claude:search" content="An interactive Broadway ticket ranker that compares the same show and seats across Telecharge, Ticketmaster, TodayTix, Broadway.com, TKTS and resale sites with a two-stage Kalman filter. You set a theatergoer profile (show type, orchestra, mezzanine or balcony, partial view, seats together, budget) that becomes the prior, then critic, audience, seat-view and seller ratings update each listing as noisy measurements. Styled like a theater marquee with ticket stubs, with a plain-language About page explaining the idea, a paste box for live SerpApi Google Events results, and a way to save the data or set what visitors see.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Libre+Franklin:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14070a);--ink:light-dark(#1d0d10,#f7ece6);--mute:light-dark(#6b5155,#c9aaa6);
+--band:light-dark(#6e0b1a,#4a0711);--bandink:#fff6ea;--gold:#ffc94a;--panel:light-dark(#fbf1ef,#230b10);--line:light-dark(#ead3cf,#43181f);
+--acc:light-dark(#c4122f,#ff5d6e);--accsoft:light-dark(#fad4d9,#5c1520);--prior:light-dark(#d6aa55,#a07a2e);--stub:light-dark(#fff,#1b090c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Libre Franklin',system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:var(--bandink);padding:0 max(5vw,16px) 22px}
+.bulbs{height:22px;background:radial-gradient(circle at 50% 50%,var(--gold) 0 4px,#ffefb8 4.5px,transparent 6px) 0 0/22px 22px repeat-x;filter:drop-shadow(0 0 4px rgba(255,201,74,.8))}
+.marquee{border:3px solid var(--gold);border-radius:6px;margin:14px auto 0;max-width:1240px;padding:16px clamp(14px,3vw,30px);background:linear-gradient(#5a0814,#3f050e);box-shadow:inset 0 0 0 6px #3a040c,inset 0 0 0 8px rgba(255,201,74,.5)}
+.marquee .bulbs{margin:0 -4px}
+h1,h2{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.05;margin:0 0 10px}
+h1{font-size:clamp(34px,5.4vw,52px);color:var(--gold);text-align:center;margin:12px 0 6px;text-shadow:0 0 18px rgba(255,201,74,.35)}
+h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font-size:18px;margin:0 0 8px}
+.marquee p{max-width:70ch;margin:0 auto 12px;text-align:center;color:#f6dccc}
+header nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-top:14px}
+header nav a{color:var(--bandink);font-weight:600}
+a{color:inherit}
+.main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+aside{background:var(--panel);border-radius:14px;padding:18px;border-top:6px solid var(--band)}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+select,input[type=number],input[type=text],textarea{width:100%;font:16px 'Libre Franklin',sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:140px;font-family:ui-monospace,monospace;font-size:13px}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible,.stub:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{margin:0;font-weight:400;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer;background:var(--bg)}
+.chips input,.check input{accent-color:var(--acc);width:18px;height:18px}
+.check{display:flex;gap:10px;align-items:center;font-weight:600;margin-top:12px;cursor:pointer}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.hint,.note{font-size:13px;color:var(--mute)}
+.hint{margin:4px 0 0}
+button{font:600 15px 'Libre Franklin',sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--band);background:var(--band);color:var(--bandink);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+button.small{min-height:36px;padding:4px 10px;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}
+.bar .check{margin:0}.bar select{width:auto}
+.legend{font-size:13px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.sw{display:inline-block;width:22px;height:8px;border-radius:4px;vertical-align:middle;margin-right:5px}
+.list{display:grid;gap:10px}
+.stub{display:grid;grid-template-columns:58px minmax(0,1fr) minmax(0,1.1fr);background:var(--stub);border:1px solid var(--line);border-radius:12px;cursor:pointer;overflow:hidden}
+.stub.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.stub.out{opacity:.55}
+.rk{background:var(--band);color:var(--gold);font:30px Limelight,Georgia,serif;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:3px dotted var(--bg)}
+.rk small{font:600 12px 'Libre Franklin',sans-serif;color:#ffd9cf}
+.who{padding:10px 14px}
+.who b{display:block;font-size:17px;line-height:1.2}
+.who span{font-size:14px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--panel);margin:4px 4px 0 0;color:var(--ink)}
+.tag.warn{background:var(--accsoft)}
+.val{padding:10px 14px;border-left:1px solid var(--line)}
+.val .num{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;color:var(--mute)}
+.val .num b{font:28px Limelight,Georgia,serif;color:var(--ink)}
+.track{position:relative;height:28px;margin-top:4px;background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/10% 100%;border-bottom:1px solid var(--line)}
+.track i{position:absolute;height:8px;border-radius:4px}
+.track i.p{top:4px;background:var(--prior);opacity:.7}
+.track i.q{top:15px;background:var(--acc);opacity:.35}
+.track em{position:absolute;width:12px;height:12px;border-radius:50%;margin-left:-6px}
+.track em.p{top:2px;border:2px solid var(--prior);background:var(--bg)}
+.track em.q{top:13px;background:var(--acc)}
+@media(max-width:560px){.stub{grid-template-columns:46px minmax(0,1fr)}.rk{grid-row:span 2}.val{grid-column:2;border-left:0;border-top:1px solid var(--line)}}
+section.band:nth-of-type(even){background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:#1f8a5b;font-weight:700}.down{color:var(--acc);font-weight:700}
+.dims{display:grid;gap:8px}
+.dim{display:grid;grid-template-columns:110px minmax(0,1fr) 150px;gap:10px;align-items:center;font-size:14px}
+.dim .track{margin:0}
+.rt td input,.rt td select{min-height:36px;padding:4px 6px;font-size:16px}
+.rt td input[type=number]{width:72px}
+pre{background:#2a050b;color:#fbe9dc;padding:16px;border-radius:12px;font-size:13px;line-height:1.5;max-height:520px;overflow:auto}
+.sum{font-size:17px;max-width:70ch}
+.ipad{background:var(--bg);border:2px solid var(--band);border-radius:14px;padding:16px 18px}
+#sUrl{white-space:pre-wrap;overflow-wrap:anywhere;max-height:none}
+footer{font-size:13px;color:var(--mute)}
+.welcome{background:var(--band);color:var(--bandink);border-radius:12px;padding:14px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.welcome p{margin:0;flex:1 1 280px}.welcome b{color:var(--gold)}
+.welcome a.btn,.cta{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:8px;background:var(--gold);color:#2a050b;font-weight:700;text-decoration:none}
+.welcome button{background:transparent;border-color:var(--bandink);color:var(--bandink)}
+.tools{border:2px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:22px}
+.tools p.btns{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}
+#about{max-width:1240px;margin:0 auto}
+#about .lead{font-size:clamp(19px,2.2vw,23px);max-width:46ch;line-height:1.4}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:26px 0}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{background:var(--panel);border-radius:14px;padding:18px;border-top:6px solid var(--band)}
+.step .n{font:34px Limelight,Georgia,serif;color:var(--acc);line-height:1}
+.step .track{margin:14px 0 6px;height:30px}
+.step .cap{font-size:13px;color:var(--mute);display:flex;justify-content:space-between}
+.dot{position:absolute;top:9px;width:10px;height:10px;border-radius:50%;background:var(--ink);opacity:.55;margin-left:-5px}
+.dot.big{width:14px;height:14px;top:7px;margin-left:-7px;opacity:.8}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+#about h3{font-size:20px;margin-top:6px}
+.example{background:var(--band);color:var(--bandink);border-radius:14px;padding:18px 20px}
+.example b{color:var(--gold)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.dim{grid-template-columns:80px minmax(0,1fr)}.dim .s{grid-column:2}}
+@media(prefers-reduced-motion:no-preference){.bulbs{animation:glow 2.4s ease-in-out infinite alternate}@keyframes glow{to{opacity:.75}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="marquee">
+<div class="bulbs"></div>
+<h1>Broadway ticket ranker</h1>
+<p>The same seats can cost very different amounts on different sites. Your theatergoer profile sets each listing's starting estimate; critic, audience, seat-view and seller ratings then pull it into focus.</p>
+<div class="bulbs"></div>
+</div>
+<nav class="scroll"><a href="#about">About</a><a href="#ranker">Ranking</a><a href="#stage2">Ratings update</a><a href="#mapping">How fields map</a><a href="#feeds">Live shows and sharing</a><a href="#code">Filter code</a></nav>
+</header>
+
+<main id="appView">
+<section class="band" id="ranker"><div class="wrap main">
+<aside>
+<h3>Act one: your profile (prior)</h3>
+<label>Show types you love</label>
+<div class="chips" id="genres"></div>
+<div class="row2">
+<div><label for="maxPrice">Max price per ticket ($)</label><input id="maxPrice" type="number" min="10" step="5"></div>
+<div><label for="qty">Tickets needed</label><input id="qty" type="number" min="1" max="8"></div>
+</div>
+<label class="check"><input type="checkbox" id="together"> Seats must be together</label>
+<label for="level">Section</label>
+<select id="level"><option value="any">No preference</option><option value="orchestra">Orchestra</option><option value="mezz-front">Front mezzanine</option><option value="mezz-rear">Rear mezzanine</option><option value="balcony">Balcony</option></select>
+<label class="check"><input type="checkbox" id="avoidObs"> Avoid partial-view seats</label>
+<label for="vip">Premium seats</label>
+<select id="vip"><option value="indifferent">Don't care</option><option value="yes">Want premium</option><option value="no">Rather not pay for premium</option></select>
+<label for="delivery">Getting the tickets</label>
+<select id="delivery"><option value="instant">Mobile tickets now</option><option value="dayof">Day-of pickup or lottery is fine</option></select>
+<label for="maxMiles">Max travel to the theater (miles)</label><input id="maxMiles" type="number" min="1" step="1">
+</aside>
+
+<div>
+<div class="welcome" id="welcome" hidden><p><b>New here?</b> This app ranks Broadway tickets across seven ticket sites by how good a night they're likely to be for you, not just by price. Change the profile on the left and watch the order change.</p><a class="btn" href="#about">How it works</a><button id="hideWelcome" class="small">Got it</button></div>
+<div class="bar">
+<label class="check"><input type="checkbox" id="useCrowd"> Act two: apply ratings</label>
+<label class="check" style="font-weight:400"><span>Rank by</span>
+<select id="mode"><option value="1">Cautious value (mean minus 1 sd)</option><option value="0">Expected value</option></select></label>
+</div>
+<div class="legend"><span><i class="sw" style="background:var(--prior)"></i>Prior from profile, ±1 sd</span><span><i class="sw" style="background:var(--acc)"></i>After ratings, ±1 sd</span><span>Scale 0 to 10. Tap a ticket to see its math.</span></div>
+<p class="note" id="srcNote"></p>
+<div class="list" id="list"></div>
+</div>
+</div></section>
+
+<section class="band" id="stage2"><div class="wrap">
+<h2 id="selTitle">Ratings update</h2>
+<p class="sum" id="selSum"></p>
+<div class="two">
+<div>
+<h3>State estimate per dimension</h3>
+<div class="dims" id="dims"></div>
+<h3 style="margin-top:22px">Update log</h3>
+<div class="scroll"><table class="stack" id="log"></table></div>
+</div>
+<div>
+<h3>Act two: ratings that reach this listing</h3>
+<p class="note">Edit any number and the ranking reruns. Ratings on a show, site, seller or seat block are shared, so editing one moves every listing it touches. Stars are 1 to 5; spread is the standard deviation of the stars.</p>
+<div class="scroll"><table class="rt stack" id="rt"></table></div>
+<div class="row2" style="margin-top:12px">
+<div><label for="newType">New rating type</label><select id="newType"></select></div>
+<div><label for="newTarget">About</label><select id="newTarget"></select></div>
+</div>
+<p style="margin-top:10px"><button id="addR" class="ghost">Add rating</button></p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="mapping"><div class="wrap">
+<h2>How each field maps into the filter</h2>
+<p class="sum">The state <b>x</b> holds five scores from 0 to 10: seat, show, seller trust, site and pickup, and logistics fit. <b>P</b> is their 5×5 covariance. Act one builds <b>x</b>₀ and <b>P</b>₀ from your profile; act two runs one scalar Kalman update per rating. The rank uses <b>w·x</b> with w = 0.30 seat, 0.30 show, 0.15 seller, 0.10 site, 0.15 fit, minus one standard deviation <b>√(wᵀPw)</b> in cautious mode, so an unrated resale listing can't outrank a well-reviewed one on hope alone.</p>
+<div class="two">
+<div class="scroll"><table class="stack">
+<thead><tr><th>Profile field</th><th>Sets in x₀</th><th>Sets in P₀ (variance)</th></tr></thead>
+<tbody id="mapP"></tbody></table></div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Rating</th><th>z (measurement)</th><th>H (what it observes)</th></tr></thead>
+<tbody id="mapR"></tbody></table>
+<p class="sum" style="margin-top:14px;font-size:16px"><b>R</b> for every rating = (2.5·spread)² ÷ count + bias², then × (1 + age in days ÷ 180). More agreeing raters shrink the first term. The bias floor (0.5² verified, 1.2² unverified) never shrinks. Critic and audience scores are two separate measurements of the same show, so a show critics shrugged at but audiences adore lands in between, nearer whichever has more raters.</p>
+<p class="note">Hard gates sit outside the filter: listings over your max price, that can't be sold in your quantity, or that split your party when you need seats together drop to the bottom marked as excluded.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="feeds"><div class="wrap two">
+<div class="ipad">
+<h2>Live Broadway shows from your iPad</h2>
+<p>1. Get a free key at <a href="https://serpapi.com">serpapi.com</a>. 2. Pick your search and copy this link:</p>
+<div class="row2"><div><label for="sWhat">Search for</label><input type="text" id="sWhat" placeholder="Broadway shows"></div>
+<div><label for="sCity">Where</label><input type="text" id="sCity" placeholder="New York, NY"></div></div>
+<label for="sPage">Results page</label><select id="sPage"><option value="0">1 (results 1 to 10)</option><option value="10">2 (11 to 20)</option><option value="20">3 (21 to 30)</option></select>
+<pre id="sUrl"></pre>
+<p><button id="copyUrl" class="ghost">Copy search link</button> <span class="note" id="copiedU"></span></p>
+<p>3. Paste it into Safari's address bar, replace <code>YOUR_KEY</code> at the end with your key, and open it. 4. Press and hold the text, Select All, Copy, then paste it below. Your key stays in Safari; this page never sees it.</p>
+<label for="rawPaste">Paste the SerpApi result</label>
+<textarea id="rawPaste" spellcheck="false" placeholder='{ "search_metadata": ..., "events_results": [ ... ] }'></textarea>
+<label class="check"><input type="checkbox" id="addMore"> Add to the live shows already loaded (for page 2 or 3)</label>
+<p style="margin-top:10px"><button id="convert">Rank these shows</button></p>
+<p class="hint" id="rawMsg"></p>
+</div>
+<div>
+<div class="tools">
+<h3>Save and share this set of listings</h3>
+<p>Save what's ranked right now as a file, or load a file you saved earlier.</p>
+<p class="btns"><button id="saveFile" class="ghost">Save data file</button><button id="copyData" class="ghost">Copy data</button></p>
+<label for="liveFile">Load a saved data file or SerpApi result</label><input type="file" id="liveFile" accept=".json,application/json,text/plain">
+<p class="hint" id="fileMsg"></p>
+<div id="pubWrap" hidden>
+<p style="margin-top:14px"><b>Showcase it.</b> Make the listings and profile on screen now what everyone sees when they open this page, so friends need no key and no file.</p>
+<p class="btns"><button id="pubBtn">Make this what visitors see</button></p>
+<p class="hint" id="pubMsg"></p>
+</div>
+</div>
+<h3>What live results can and can't tell the filter</h3>
+<p>Google's events results give one "from" price per performance when Google has one, without saying which seller it came from, plus links to the sites selling tickets. They don't give sections, rows, partial view or whether seats are together, so those start neutral and wide and the together and quantity gates are skipped. A missing price or distance leaves that half of the fit score neutral with a wide variance, so cautious ranking puts unpriced shows lower without hiding them. No reviews come with the results; the critic and audience scores are the ones you add under each show.</p>
+<p>Show type is guessed from the listing's words (musical, play, revival, comedy, family); anything else is marked other.</p>
+<label for="json" style="margin-top:18px">Or edit the data as JSON</label>
+<textarea id="json" spellcheck="false"></textarea>
+<p class="hint" id="jsonMsg">Shows the data currently ranked.</p>
+<p style="display:flex;gap:10px;flex-wrap:wrap"><button id="applyJson">Apply JSON</button><button id="resetJson" class="ghost">Restore sample shows</button></p>
+</div>
+</div></section>
+
+<section class="band" id="code"><div class="wrap">
+<h2>The filter code</h2>
+<p class="sum">The exact script this page runs, with no dependencies.</p>
+<p><button id="copyCode" class="ghost">Copy code</button> <span class="note" id="copied"></span></p>
+<pre id="codeView"></pre>
+</div></section>
+
+</main>
+<article id="aboutView" hidden><section class="band"><div id="about">
+<h2>Find the best Broadway seats for you, not just the cheapest</h2>
+<p class="lead">The same seats can sell for very different prices on Telecharge, Ticketmaster, TodayTix, Broadway.com, TKTS and resale sites. Reviews of the show, the seats and the sellers are scattered everywhere. This app pulls it together and ranks every ticket by how good a night it's likely to be for you.</p>
+<p><a class="cta" href="#ranker">Try the ranker</a></p>
+
+<div class="steps">
+<div class="step"><div class="n">1</div><h3>A first guess from you</h3>
+<p>You say what you like: musicals or plays, orchestra or mezzanine, your budget, whether seats must be together. The app makes a first guess about every ticket, and notes how unsure it is.</p>
+<div class="track"><i class="p" style="left:30%;width:45%"></i><em class="p" style="left:52%"></em></div>
+<div class="cap"><span>Guess: about 5 out of 10</span><span>very unsure</span></div></div>
+<div class="step"><div class="n">2</div><h3>Reviews pull it into focus</h3>
+<p>Critic scores, audience scores, seat-view reviews and seller ratings each nudge the guess. Big groups of verified reviewers who agree nudge it a lot; a handful of anonymous ones barely move it.</p>
+<div class="track"><span class="dot big" style="left:84%"></span><span class="dot big" style="left:80%"></span><span class="dot" style="left:62%"></span><span class="dot" style="left:90%"></span><span class="dot" style="left:35%"></span></div>
+<div class="cap"><span>Each dot is a review</span><span>bigger dots count more</span></div></div>
+<div class="step"><div class="n">3</div><h3>A sharper score, then a ranking</h3>
+<p>The result is a better estimate with much less doubt. Tickets are ranked by a "pretty sure it's at least this good" score, so an unreviewed reseller can't jump the line on hope alone.</p>
+<div class="track"><i class="q" style="left:72%;width:10%"></i><em class="q" style="left:77%"></em></div>
+<div class="cap"><span>Now: about 8 out of 10</span><span>fairly sure</span></div></div>
+</div>
+
+<div class="example" id="aboutEx" hidden></div>
+
+<div class="cols" style="margin-top:28px">
+<div>
+<h3>Why is it called a Kalman filter?</h3>
+<p>It's the same math that helped guide the Apollo spacecraft to the Moon, and that your phone uses to blend GPS with its motion sensors. It starts with a prediction, then folds in each new measurement, trusting each one according to how reliable it is. Here the prediction comes from your tastes and the measurements are reviews.</p>
+<h3>Act one: your profile is the starting point</h3>
+<p>Every ticket gets five scores out of 10: the seat, the show, the seller, the ticket site and pickup, and practical fit (price and travel). Your profile sets where each score starts and how confident the app is. Tell it you avoid partial-view seats and it rates those low and won't let reviews talk it out of that. Say nothing about sellers and it keeps an open mind until reviews come in.</p>
+</div>
+<div>
+<h3>Act two: reviews are noisy witnesses</h3>
+<p>Each rating is treated like a slightly unreliable measurement. Three things decide how much it counts: how many people rated, how much they agreed, and whether they were verified buyers. Older reviews count a little less. Critic and audience scores are two separate witnesses for the same show, so when critics shrug and audiences rave, the answer lands in between.</p>
+<h3>How to show it off</h3>
+<p>Change the profile and watch the order shift. Tap any ticket to see its five scores move. Turn off "Act two" to see the ranking from your profile alone, then turn it back on to see what the reviews changed.</p>
+<p class="note">The sample shows, theaters, resellers and reviews are made up for the demo. The app isn't connected to any of these ticket sites, and real prices change constantly, so always check the seller before you buy.</p>
+</div>
+</div>
+</div></section></article>
+
+<footer class="band"><div class="wrap">Sample shows, theaters, resellers and ratings are made up. Seller and site names refer to the real marketplaces whose listings you would compare; this demo isn't affiliated with any of them, and no show artwork or branding is used.</div></footer>
+
+<script id="conv">// Browser copy of the converters in fetch-tickets.mjs (fetchers are defined but never called here).
+window.Feed=(()=>{
+// ---------- small helpers ----------
+const GENRE_MAP = [
+  [/hip[- ]?hop|rap/i, 'hip-hop'], [/r&b|rnb|soul/i, 'r&b'], [/electr|dance|edm|house|techno/i, 'electronic'],
+  [/indie|alternative/i, 'indie'], [/rock|metal|punk/i, 'rock'], [/pop/i, 'pop'], [/country|folk/i, 'country'],
+  [/latin|reggaeton/i, 'latin'], [/jazz|blues/i, 'jazz'], [/classical|orchestra|opera/i, 'classical'],
+];
+function mapGenre(name) {
+  for (const [re, g] of GENRE_MAP) if (re.test(name || '')) return g;
+  return 'other';
+}
+
+function miles(lat1, lon1, lat2, lon2) {
+  const r = Math.PI / 180, a = Math.sin((lat2 - lat1) * r / 2) ** 2 +
+    Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin((lon2 - lon1) * r / 2) ** 2;
+  return 3958.8 * 2 * Math.asin(Math.sqrt(a));
+}
+
+// Ticketmaster's geoPoint filter takes a geohash.
+function geohash(lat, lon, precision = 9) {
+  const B = '0123456789bcdefghjkmnpqrstuvwxyz';
+  let la = [-90, 90], lo = [-180, 180], bit = 0, ch = 0, even = true, out = '';
+  while (out.length < precision) {
+    const rng = even ? lo : la, v = even ? lon : lat, mid = (rng[0] + rng[1]) / 2;
+    if (v >= mid) { ch = (ch << 1) | 1; rng[0] = mid; } else { ch <<= 1; rng[1] = mid; }
+    even = !even;
+    if (++bit === 5) { out += B[ch]; bit = 0; ch = 0; }
+  }
+  return out;
+}
+
+const norm = s => (s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9 ]/g, ' ')
+  .split(/\s+/).filter(w => w && !['the', 'at', 'presents', 'tour', 'live'].includes(w));
+const jaccard = (a, b) => { const A = new Set(a), B = new Set(b); let i = 0; for (const x of A) if (B.has(x)) i++; return i / ((A.size + B.size - i) || 1); };
+// Same act if one name's words all appear in the other ("Neon Harbor" vs "Neon Harbor - Lights Tour").
+const sameAct = (a, b) => { const A = norm(a), B = norm(b); if (!A.length || !B.length) return false;
+  const [s, l] = A.length <= B.length ? [A, B] : [B, A]; return s.every(w => l.includes(w)); };
+const round = v => Math.round(v * 100) / 100;
+const fmtDate = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+async function getJSON(url, label) {
+  const res = await fetch(url, { headers: { accept: 'application/json' } });
+  if (!res.ok) throw new Error(`${label} answered ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return res.json();
+}
+
+// ---------- Ticketmaster ----------
+function fromTicketmaster(json, home) {
+  return (json?._embedded?.events || []).map(e => {
+    const v = e._embedded?.venues?.[0] || {};
+    const pr = (e.priceRanges || []).filter(p => p.min > 0);
+    const lat = +v.location?.latitude, lon = +v.location?.longitude;
+    return {
+      platform: 'Ticketmaster', sourceId: e.id, url: e.url,
+      artist: e._embedded?.attractions?.[0]?.name || e.name, title: e.name,
+      genre: mapGenre(e.classifications?.[0]?.genre?.name + ' ' + (e.classifications?.[0]?.subGenre?.name || '')),
+      venue: v.name || 'Unknown venue', date: e.dates?.start?.localDate,
+      miles: e.distance != null ? +e.distance : (isFinite(lat) ? miles(home.lat, home.lon, lat, lon) : null),
+      priceFrom: pr.length ? Math.min(...pr.map(p => p.min)) : null,
+      priceMax: pr.length ? Math.max(...pr.map(p => p.max)) : null,
+      priceAvg: null, listingCount: null, currency: pr[0]?.currency || 'USD',
+    };
+  });
+}
+
+async function ticketmaster(o) {
+  const key = process.env.TM_API_KEY;
+  if (!key) { console.error('Ticketmaster skipped: TM_API_KEY is not set.'); return []; }
+  if (!o.hasCoords) { console.error('Ticketmaster skipped: it needs --lat and --lon.'); return []; }
+  const q = new URLSearchParams({
+    apikey: key, classificationName: 'music', geoPoint: geohash(o.lat, o.lon), radius: String(o.miles), unit: 'miles',
+    startDateTime: new Date().toISOString().slice(0, 19) + 'Z',
+    endDateTime: new Date(Date.now() + o.days * 864e5).toISOString().slice(0, 19) + 'Z',
+    size: '100', sort: 'date,asc',
+  });
+  if (o.keyword) q.set('keyword', o.keyword);
+  const json = await getJSON(`https://app.ticketmaster.com/discovery/v2/events.json?${q}`, 'Ticketmaster');
+  return fromTicketmaster(json, o);
+}
+
+// ---------- SeatGeek ----------
+function fromSeatGeek(json, home) {
+  return (json?.events || []).map(e => {
+    const v = e.venue || {}, s = e.stats || {};
+    const perf = (e.performers || []).find(p => p.primary) || e.performers?.[0] || {};
+    const g = (perf.genres || []).map(x => x.name || x.slug).join(' ');
+    const lat = +v.location?.lat, lon = +v.location?.lon;
+    return {
+      platform: 'SeatGeek', sourceId: String(e.id), url: e.url,
+      artist: perf.name || e.short_title || e.title, title: e.title,
+      genre: mapGenre(g), venue: v.name || 'Unknown venue', date: (e.datetime_local || '').slice(0, 10),
+      miles: isFinite(lat) ? miles(home.lat, home.lon, lat, lon) : null,
+      priceFrom: s.lowest_price || null, priceAvg: s.average_price || null, priceMax: s.highest_price || null,
+      listingCount: s.listing_count ?? null, currency: 'USD',
+    };
+  });
+}
+
+async function seatgeek(o) {
+  const id = process.env.SEATGEEK_CLIENT_ID;
+  if (!id) { console.error('SeatGeek skipped: SEATGEEK_CLIENT_ID is not set.'); return []; }
+  if (!o.hasCoords) { console.error('SeatGeek skipped: it needs --lat and --lon.'); return []; }
+  const q = new URLSearchParams({
+    client_id: id, 'taxonomies.name': 'concert', lat: String(o.lat), lon: String(o.lon), range: `${o.miles}mi`,
+    'datetime_utc.gte': new Date().toISOString().slice(0, 19),
+    'datetime_utc.lte': new Date(Date.now() + o.days * 864e5).toISOString().slice(0, 19),
+    per_page: '100', sort: 'datetime_local.asc',
+  });
+  if (process.env.SEATGEEK_CLIENT_SECRET) q.set('client_secret', process.env.SEATGEEK_CLIENT_SECRET);
+  if (o.keyword) q.set('q', o.keyword);
+  const json = await getJSON(`https://api.seatgeek.com/2/events?${q}`, 'SeatGeek');
+  return fromSeatGeek(json, o);
+}
+
+// ---------- SerpApi Google Events ----------
+const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+// Google gives "Dec 18" with no year: take the next time that date comes round.
+function nextDate(startDate, today = new Date()) {
+  const m = /([a-z]{3})[a-z]*\.?\s+(\d{1,2})/i.exec(startDate || '');
+  if (!m || MONTHS.indexOf(m[1].toLowerCase()) < 0) return null;
+  const mo = MONTHS.indexOf(m[1].toLowerCase()), d = +m[2];
+  let y = today.getFullYear();
+  const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  if (new Date(y, mo, d) < t0) y++;
+  return `${y}-${String(mo + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
+function fromSerpApi(json, today) {
+  return (json?.events_results || []).map(e => {
+    const tickets = (e.ticket_info || []).filter(t => t.link && /^https:\/\//.test(t.link));
+    const sellers = tickets.filter(t => t.link_type === 'tickets');
+    const price = typeof e.extracted_price === 'number' && e.extracted_price > 0 ? e.extracted_price
+      : (+String(e.price || '').replace(/[^0-9.]/g, '') || null);
+    return {
+      platform: 'Google Events', sourceId: e.event_token || e.title, url: sellers[0]?.link || e.link || tickets[0]?.link,
+      artist: e.title, title: e.title,
+      genre: mapGenre([e.type, e.title, e.description].filter(Boolean).join(' ')),
+      venue: e.venue?.name || (e.address || [])[0]?.split(',')[0] || 'Unknown venue',
+      date: nextDate(e.date?.start_date, today), when: e.date?.when || null,
+      miles: null,                         // Google Events gives no coordinates
+      priceFrom: price, priceAvg: null, priceMax: null, listingCount: null, currency: 'USD',
+      tickets: sellers.map(t => ({ source: t.source, link: t.link })),
+    };
+  });
+}
+
+async function serpapi(o) {
+  const key = process.env.SERPAPI_KEY;
+  if (!key) { console.error('SerpApi skipped: SERPAPI_KEY is not set.'); return []; }
+  if (!o.city) { console.error('SerpApi skipped: give a city with --city "Austin, TX".'); return []; }
+  const rows = [];
+  for (let page = 0; page < o.pages; page++) {
+    const q = new URLSearchParams({ engine: 'google_events', q: `${o.keyword || 'concerts'} in ${o.city}`,
+      start: String(page * 10), api_key: key });
+    const json = await getJSON(`https://serpapi.com/search.json?${q}`, 'SerpApi');
+    if (json.error) { if (page === 0 && !/hasn't returned any results/i.test(json.error)) throw new Error('SerpApi: ' + json.error); break; }
+    const got = fromSerpApi(json);
+    rows.push(...got);
+    if (got.length < 10) break;          // last page
+  }
+  return rows;
+}
+
+// ---------- merge into the ranker's shape ----------
+// The same concert on both sites becomes one event, so show ratings reach both listings.
+function build(rows) {
+  const events = [], listings = [], skipped = [];
+  for (const r of rows) {
+    if (!r.date) continue;
+    if (!(r.priceFrom > 0) && r.platform !== 'Google Events') { skipped.push(`${r.platform}: ${r.title} (no price published)`); continue; }
+    let ev = events.find(e => e.isoDate === r.date &&
+      (jaccard(norm(e.venue), norm(r.venue)) >= 0.5 || sameAct(e.artist, r.artist)));
+    if (!ev) {
+      ev = { id: 'E' + (events.length + 1), artist: r.artist, genre: r.genre, venue: r.venue,
+             miles: r.miles != null ? round(r.miles) : null, date: fmtDate(r.date), isoDate: r.date };
+      events.push(ev);
+    } else {
+      if (ev.genre === 'other' && r.genre !== 'other') ev.genre = r.genre;
+      if (ev.miles == null && r.miles != null) ev.miles = round(r.miles);
+    }
+    if (listings.some(l => l.event === ev.id && l.platform === r.platform)) continue;
+    const id = `${{ Ticketmaster: 'TM', SeatGeek: 'SG' }[r.platform] || 'GE'}-${r.sourceId}`;
+    listings.push({
+      id: id.length > 40 ? id.slice(0, 3) + listings.length : id, platform: r.platform, event: ev.id,
+      kind: 'event-level', section: 'Any', row: '-', level: 'unknown', price: r.priceFrom > 0 ? round(r.priceFrom) : null,
+      priceAvg: r.priceAvg != null ? round(r.priceAvg) : null, priceMax: r.priceMax != null ? round(r.priceMax) : null,
+      listingCount: r.listingCount, currency: r.currency, splits: null, vip: false, obstructed: null,
+      delivery: 'unknown', seller: r.platform, url: r.url, when: r.when || null, tickets: r.tickets || null,
+    });
+  }
+  return { source: 'live', fetchedAt: new Date().toISOString(), events, listings, ratings: [], skipped };
+}
+
+return { fromSerpApi, fromTicketmaster, fromSeatGeek, build };
+})();
+</script>
+<script id="kf">
+// ===== Two-stage Kalman filter for Broadway ticket listings =====
+// State x = [seat, show, seller, site, fit], each on a 0-10 scale.
+// P = 5x5 covariance of that estimate.
+const DIMS = ['seat', 'show', 'seller', 'site', 'fit'];
+const W = [0.30, 0.30, 0.15, 0.10, 0.15];   // ranking weights
+const LEVELS = ['orchestra', 'mezz-front', 'mezz-rear', 'balcony'];
+
+// H row for each rating type: which state dimensions a rating observes.
+const H_ROWS = {
+  seat:     [1, 0, 0, 0, 0],                // seat view / legroom for that seat block
+  critics:  [0, 1, 0, 0, 0],                // critic score for the production
+  audience: [0, 1, 0, 0, 0],                // audience score for the production
+  seller:   [0, 0, 1, 0, 0],                // seller trust
+  site:     [0, 0, 0, 1, 0],                // ticketing site, fees, pickup experience
+  theater:  [0, 0, 0, 0, 1],                // theater comfort, lines, location
+  value:    [0, 0, 0, 0, 1],                // value for money
+  overall:  [0.3, 0.3, 0.15, 0.15, 0.1],    // one blended star score
+};
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// ---- Act one: profile -> prior x0, P0 ----
+function prior(L, E, p) {
+  const x = [], v = [];
+
+  // Seat: distance between your section and this one (orchestra -> balcony).
+  let seat = 6, sv = 2.5 ** 2;
+  const li = LEVELS.indexOf(L.level), pi = LEVELS.indexOf(p.level);
+  if (li < 0) { seat = 5.5; sv = 3 ** 2; }                 // live feed: section unknown
+  else if (pi >= 0) { seat = 7.5 - 1.5 * Math.abs(li - pi); sv = 1.5 ** 2; }
+  if (p.vip === 'yes') seat += L.vip ? 1.5 : -0.5;
+  if (p.vip === 'no' && L.vip) seat -= 0.5;
+  if (L.obstructed) {                                      // partial view
+    if (p.avoidObstructed) { seat = 1.5; sv = 0.5 ** 2; }  // known dealbreaker: low and confident
+    else seat -= 1.5;
+  }
+  x.push(clamp(seat, 0, 10)); v.push(sv);
+
+  // Show: show-type match.
+  const g = p.genres || [];
+  if (!g.length) { x.push(5.5); v.push(3 ** 2); }
+  else if (g.includes(E.genre)) { x.push(7.5); v.push(1.5 ** 2); }
+  else { x.push(4); v.push(2.5 ** 2); }
+
+  // Seller trust: the profile says nothing, so neutral and wide.
+  x.push(6); v.push(3 ** 2);
+
+  // Site & pickup: does mobile-now vs day-of pickup fit you?
+  if (L.delivery === 'unknown') { x.push(p.delivery === 'instant' ? 5.5 : 6.5); v.push(2.5 ** 2); }
+  else if (p.delivery === 'instant') { x.push(L.delivery === 'instant' ? 8 : 3); v.push(1 ** 2); }
+  else { x.push(L.delivery === 'instant' ? 6.5 : 7); v.push(2 ** 2); }
+
+  // Logistics fit: price headroom and distance; unknown halves stay neutral and widen P.
+  const hasPrice = L.price != null && isFinite(L.price), hasDist = E.miles != null && isFinite(E.miles);
+  const priceScore = hasPrice ? clamp(4 + 6 * (p.maxPrice - L.price) / p.maxPrice, 0, 10) : 5;
+  const distScore = !hasDist ? 5 : E.miles <= p.maxMiles ? 10 - 4 * E.miles / p.maxMiles
+                                          : Math.max(0, 4 - (E.miles - p.maxMiles) / 10);
+  x.push((priceScore + distScore) / 2);
+  v.push([3, 2, 1.2][hasPrice + hasDist] ** 2);
+
+  // Hard gates, outside the filter.
+  const excluded = [];
+  if (hasPrice && L.price > p.maxPrice) excluded.push('over budget');
+  if (Array.isArray(L.splits) && !L.splits.includes(p.qty)) excluded.push(`can't sell ${p.qty}`);
+  if (p.together && p.qty > 1 && L.together === false) excluded.push('seats not together');
+
+  const P = DIMS.map((_, i) => DIMS.map((_, j) => (i === j ? v[i] : 0)));
+  return { x, P, excluded };
+}
+
+// ---- Act two: rating -> measurement z, noise R, observation row H ----
+function measurement(r) {
+  const z = (r.mean - 1) * 2.5;                           // 1-5 stars -> 0-10
+  const sampling = (2.5 * r.sd) ** 2 / Math.max(1, r.n);  // shrinks with more raters
+  const bias = (r.verified ? 0.5 : 1.2) ** 2;             // never shrinks
+  const R = (sampling + bias) * (1 + (r.age || 0) / 180); // older = noisier
+  return { z, R, H: H_ROWS[r.type] };
+}
+
+// One scalar Kalman measurement update, Joseph form for numerical stability.
+function update(x, P, { z, R, H }) {
+  const PHt = P.map(row => row.reduce((s, p, j) => s + p * H[j], 0));
+  const S = H.reduce((s, h, i) => s + h * PHt[i], 0) + R;     // innovation variance
+  const K = PHt.map(v => v / S);                                // Kalman gain
+  const y = z - H.reduce((s, h, i) => s + h * x[i], 0);        // innovation
+  const xNew = x.map((v, i) => v + K[i] * y);
+  const A = P.map((_, i) => P.map((_, j) => (i === j ? 1 : 0) - K[i] * H[j]));
+  const APAt = mul(mul(A, P), transpose(A));
+  const PNew = APAt.map((row, i) => row.map((v, j) => v + K[i] * R * K[j]));
+  return { x: xNew, P: PNew, K, y, S };
+}
+
+function mul(A, B) { return A.map(r => B[0].map((_, j) => r.reduce((s, v, k) => s + v * B[k][j], 0))); }
+function transpose(A) { return A[0].map((_, j) => A.map(r => r[j])); }
+
+function value(x, P) {
+  const mu = W.reduce((s, w, i) => s + w * x[i], 0);
+  const vr = W.reduce((s, wi, i) => s + W.reduce((t, wj, j) => t + wi * P[i][j] * wj, 0), 0);
+  return { mu, sd: Math.sqrt(vr) };
+}
+
+// Keys a listing answers to, so shared ratings reach every listing they describe.
+function keysOf(L) {
+  return [`listing:${L.id}`, `event:${L.event}`, `platform:${L.platform}`,
+          `seller:${L.seller}`, `section:${L.event}/${L.section}`];
+}
+
+function runFilter(L, E, profile, ratings, useCrowd) {
+  const pr = prior(L, E, profile);
+  let x = pr.x, P = pr.P;
+  const log = [];
+  if (useCrowd) {
+    const keys = keysOf(L);
+    for (const r of ratings) {
+      if (!keys.includes(r.target) || !H_ROWS[r.type]) continue;
+      const m = measurement(r), before = x;
+      const u = update(x, P, m);
+      x = u.x; P = u.P;
+      log.push({ r, z: m.z, R: m.R, pred: m.H.reduce((s, h, i) => s + h * before[i], 0), y: u.y, S: u.S, K: u.K });
+    }
+  }
+  return { x0: pr.x, P0: pr.P, x, P, log, excluded: pr.excluded, v0: value(pr.x, pr.P), v: value(x, P) };
+}
+</script>
+
+<script>
+{
+const SAMPLE = {
+events: [
+ {id:'E1', artist:"The Lamplighter's Daughter", genre:'musical', venue:'Calloway Theatre', miles:2.1, date:'Fri Jan 8, 7 PM'},
+ {id:'E2', artist:'A Quiet Inheritance', genre:'play', venue:'Linden Theatre', miles:2.4, date:'Sat Jan 9, 8 PM'},
+ {id:'E3', artist:'Midnight on Eighth Avenue', genre:'musical', venue:'Harker Theatre', miles:2.2, date:'Wed Jan 13, 7 PM'},
+ {id:'E4', artist:'Brass and Velvet', genre:'revival', venue:'Whitmore Theatre', miles:2.6, date:'Sun Jan 10, 3 PM'},
+ {id:'E5', artist:'Sorry, Wrong Address', genre:'comedy', venue:'Pell Street Theatre', miles:2.3, date:'Thu Jan 14, 7 PM'}],
+listings: [
+ {id:'B1',platform:'Telecharge',event:'E1',section:'Orchestra row K',level:'orchestra',price:189,splits:[1,2,4],together:true,vip:false,obstructed:false,delivery:'instant',seller:'Telecharge box office'},
+ {id:'B2',platform:'StubHub',event:'E1',section:'Orchestra row K',level:'orchestra',price:246,splits:[2],together:true,vip:false,obstructed:false,delivery:'instant',seller:'StubHub reseller 77'},
+ {id:'B3',platform:'TodayTix',event:'E1',section:'Rear mezzanine row F',level:'mezz-rear',price:99,splits:[1,2,3,4],together:true,vip:false,obstructed:false,delivery:'instant',seller:'TodayTix'},
+ {id:'B4',platform:'TKTS',event:'E1',section:'Front mezzanine box',level:'mezz-front',price:69,splits:[1,2],together:true,vip:false,obstructed:true,delivery:'dayof',seller:'TKTS booth'},
+ {id:'B5',platform:'Telecharge',event:'E2',section:'Orchestra row G',level:'orchestra',price:139,splits:[1,2,4],together:true,vip:false,obstructed:false,delivery:'instant',seller:'Telecharge box office'},
+ {id:'B6',platform:'TodayTix',event:'E2',section:'Orchestra side rush',level:'orchestra',price:45,splits:[1,2],together:false,vip:false,obstructed:false,delivery:'dayof',seller:'TodayTix'},
+ {id:'B7',platform:'SeatGeek',event:'E2',section:'Front mezzanine row B',level:'mezz-front',price:122,splits:[2,4],together:true,vip:false,obstructed:false,delivery:'instant',seller:'Mezz Seat Exchange'},
+ {id:'B8',platform:'Ticketmaster',event:'E3',section:'Front mezzanine row A',level:'mezz-front',price:215,splits:[2,4],together:true,vip:true,obstructed:false,delivery:'instant',seller:'Ticketmaster box office'},
+ {id:'B9',platform:'Broadway.com',event:'E3',section:'Orchestra row R',level:'orchestra',price:168,splits:[1,2,4],together:true,vip:false,obstructed:false,delivery:'instant',seller:'Broadway.com'},
+ {id:'B10',platform:'StubHub',event:'E3',section:'Rear mezzanine row J',level:'mezz-rear',price:88,splits:[2],together:true,vip:false,obstructed:true,delivery:'instant',seller:'StubHub reseller 31'},
+ {id:'B11',platform:'Telecharge',event:'E4',section:'Orchestra row D premium',level:'orchestra',price:299,splits:[2],together:true,vip:true,obstructed:false,delivery:'instant',seller:'Telecharge box office'},
+ {id:'B12',platform:'Broadway.com',event:'E4',section:'Mezzanine row C',level:'mezz-front',price:132,splits:[2,4],together:true,vip:false,obstructed:false,delivery:'instant',seller:'Broadway.com'},
+ {id:'B13',platform:'Ticketmaster',event:'E5',section:'Balcony row A',level:'balcony',price:59,splits:[1,2,4],together:true,vip:false,obstructed:false,delivery:'instant',seller:'Ticketmaster box office'},
+ {id:'B14',platform:'TodayTix',event:'E5',section:'Orchestra row M',level:'orchestra',price:97,splits:[1,3],together:true,vip:false,obstructed:false,delivery:'instant',seller:'TodayTix'}],
+ratings: [
+ {id:'r1',type:'critics',target:'event:E1',mean:4.6,n:22,sd:0.5,verified:true,age:200},
+ {id:'r2',type:'audience',target:'event:E1',mean:4.8,n:3100,sd:0.5,verified:true,age:30},
+ {id:'r3',type:'critics',target:'event:E2',mean:4.7,n:18,sd:0.4,verified:true,age:90},
+ {id:'r4',type:'audience',target:'event:E2',mean:4.2,n:600,sd:0.9,verified:true,age:30},
+ {id:'r5',type:'critics',target:'event:E3',mean:3.4,n:20,sd:0.9,verified:true,age:150},
+ {id:'r6',type:'audience',target:'event:E3',mean:4.5,n:2400,sd:0.7,verified:true,age:20},
+ {id:'r7',type:'critics',target:'event:E4',mean:4.0,n:15,sd:0.7,verified:true,age:60},
+ {id:'r8',type:'audience',target:'event:E4',mean:4.3,n:800,sd:0.8,verified:true,age:30},
+ {id:'r9',type:'critics',target:'event:E5',mean:3.8,n:12,sd:0.8,verified:true,age:40},
+ {id:'r10',type:'audience',target:'event:E5',mean:4.0,n:150,sd:1.0,verified:true,age:20},
+ {id:'r11',type:'site',target:'platform:Telecharge',mean:3.6,n:1800,sd:1.1,verified:true,age:60},
+ {id:'r12',type:'site',target:'platform:Ticketmaster',mean:3.4,n:1500,sd:1.2,verified:true,age:60},
+ {id:'r13',type:'site',target:'platform:TodayTix',mean:4.4,n:2200,sd:0.7,verified:true,age:60},
+ {id:'r14',type:'site',target:'platform:Broadway.com',mean:4.0,n:700,sd:0.9,verified:true,age:60},
+ {id:'r15',type:'site',target:'platform:TKTS',mean:4.1,n:900,sd:1.0,verified:true,age:60},
+ {id:'r16',type:'site',target:'platform:StubHub',mean:3.3,n:1500,sd:1.3,verified:true,age:60},
+ {id:'r17',type:'site',target:'platform:SeatGeek',mean:3.9,n:600,sd:1.0,verified:true,age:60},
+ {id:'r18',type:'seller',target:'seller:Telecharge box office',mean:4.8,n:4000,sd:0.4,verified:true,age:90},
+ {id:'r19',type:'seller',target:'seller:Ticketmaster box office',mean:4.7,n:3000,sd:0.5,verified:true,age:90},
+ {id:'r20',type:'seller',target:'seller:StubHub reseller 77',mean:2.9,n:14,sd:1.5,verified:false,age:20},
+ {id:'r21',type:'seller',target:'seller:StubHub reseller 31',mean:4.4,n:90,sd:0.6,verified:true,age:30},
+ {id:'r22',type:'seller',target:'seller:Mezz Seat Exchange',mean:3.8,n:40,sd:0.9,verified:true,age:45},
+ {id:'r23',type:'seat',target:'section:E1/Orchestra row K',mean:4.6,n:30,sd:0.5,verified:true,age:60},
+ {id:'r24',type:'seat',target:'section:E1/Rear mezzanine row F',mean:3.9,n:25,sd:0.8,verified:true,age:60},
+ {id:'r25',type:'seat',target:'section:E1/Front mezzanine box',mean:2.6,n:12,sd:1.1,verified:true,age:90},
+ {id:'r26',type:'seat',target:'section:E2/Orchestra row G',mean:4.5,n:20,sd:0.6,verified:true,age:50},
+ {id:'r27',type:'seat',target:'section:E2/Orchestra side rush',mean:3.2,n:20,sd:1.2,verified:false,age:40},
+ {id:'r28',type:'seat',target:'section:E2/Front mezzanine row B',mean:4.7,n:18,sd:0.4,verified:true,age:50},
+ {id:'r29',type:'seat',target:'section:E3/Front mezzanine row A',mean:4.8,n:40,sd:0.4,verified:true,age:30},
+ {id:'r30',type:'seat',target:'section:E3/Orchestra row R',mean:3.9,n:22,sd:0.8,verified:true,age:30},
+ {id:'r31',type:'seat',target:'section:E3/Rear mezzanine row J',mean:2.4,n:16,sd:1.0,verified:true,age:30},
+ {id:'r32',type:'seat',target:'section:E4/Mezzanine row C',mean:4.2,n:15,sd:0.7,verified:true,age:60},
+ {id:'r33',type:'seat',target:'section:E5/Balcony row A',mean:3.5,n:10,sd:0.9,verified:true,age:60},
+ {id:'r34',type:'theater',target:'event:E3',mean:2.8,n:300,sd:1.0,verified:true,age:120},
+ {id:'r35',type:'theater',target:'event:E1',mean:4.1,n:350,sd:0.8,verified:true,age:120},
+ {id:'r36',type:'value',target:'listing:B6',mean:4.8,n:60,sd:0.4,verified:true,age:15}]
+};
+const DEF_PROFILE = {genres:['musical','revival'],maxPrice:250,qty:2,together:true,maxMiles:5,level:'orchestra',vip:'indifferent',delivery:'instant',avoidObstructed:true};
+const GENRES = ['musical','play','revival','comedy','family'];
+const LABEL = {seat:'Seat',show:'Show',seller:'Seller',site:'Site & pickup',fit:'Logistics fit'};
+const TYPES = {seat:'Seat view',critics:'Critic score',audience:'Audience score',seller:'Seller',site:'Ticketing site',theater:'Theater comfort',value:'Value for money',overall:'Overall listing'};
+const LVL = {orchestra:'Orchestra','mezz-front':'Front mezz','mezz-rear':'Rear mezz',balcony:'Balcony'};
+const STORE = 'kalmanBroadwayProfile';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1 = v => (Math.round(v*10)/10).toFixed(1);
+const clone = o => JSON.parse(JSON.stringify(o));
+const gid = g => 'g-'+g;
+const cap = g => g[0].toUpperCase()+g.slice(1);
+
+let S;
+let SHOW = null;   // data/showcase.json, saved by the owner for every visitor
+function start(saved){
+  let stored = null;
+  try { stored = JSON.parse(localStorage.getItem(STORE)||'null'); } catch(e){}
+  const base = SHOW && SHOW.data && Array.isArray(SHOW.data.listings) ? SHOW.data : SAMPLE;
+  const prof = Object.assign(clone(DEF_PROFILE), (SHOW&&SHOW.profile)||{}, stored||{});
+  S = Object.assign({data:clone(base), profile:prof, useCrowd:true, mode:'1', sel:null}, saved||{});
+  $('genres').innerHTML = GENRES.map(g=>`<label><input type="checkbox" value="${g}" id="${gid(g)}">${cap(g)}</label>`).join('');
+  $('newType').innerHTML = Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  $('codeView').textContent = $('kf').textContent.trim();
+  $('mapP').innerHTML = [
+   ['Show types','Show: 7.5 if the show type matches, 4 if not, 5.5 with none picked','Show: 1.5² match, 2.5² miss, 3² none'],
+   ['Section','Seat: 7.5 in your section, minus 1.5 per step away (orchestra, front mezz, rear mezz, balcony); 6 with no preference','Seat: 1.5² with a preference, 2.5² without'],
+   ['Avoid partial view','Seat: forced to 1.5 on a partial-view seat; −1.5 if you allow it','Seat: 0.5², so ratings can barely rescue it'],
+   ['Premium seats','Seat: +1.5 premium or −0.5 without if wanted; −0.5 if premium and unwanted','No change'],
+   ['Getting the tickets','Site: 8 mobile or 3 day-of pickup when you need them now; 6.5 to 7 if day-of is fine','Site: 1² when you need them now, 2² otherwise'],
+   ['Max price','Fit: half the fit score, 4 + 6 × price headroom','Fit: 1.2² with price and distance known. Over max is excluded.'],
+   ['Max travel','Fit: other half, 10 − 4 × distance ÷ max','Fit: shared'],
+   ['Tickets needed','Hard gate: the listing must sell exactly your quantity','Excluded if not'],
+   ['Seats together','Hard gate when you need more than one ticket: rush and lottery seats that may be split are excluded','Excluded if not'],
+   ['(none)','Seller: neutral 6, since a profile says nothing about trust','Seller: 3², left wide for ratings to fill']
+  ].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+  $('mapR').innerHTML = [
+   ['Seat view','(stars − 1) × 2.5','Seat only'],['Critic score','same','Show only'],['Audience score','same','Show only'],['Seller','same','Seller only'],['Ticketing site','same','Site only'],
+   ['Theater comfort','same','Fit only'],['Value for money','same','Fit only'],['Overall listing','same','0.3 seat, 0.3 show, 0.15 seller, 0.15 site, 0.1 fit. This creates correlations in P, so one blended score nudges every dimension.']
+  ].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+  writeForm(); render(); fillJson(); showUrl(); route();
+  let seen=false; try{ seen=!!localStorage.getItem('bwayWelcomeSeen'); }catch(e){}
+  $('welcome').hidden = seen;
+}
+function writeForm(){
+  const p = S.profile;
+  GENRES.forEach(g=>{ $(gid(g)).checked = p.genres.includes(g); });
+  $('maxPrice').value=p.maxPrice; $('qty').value=p.qty; $('maxMiles').value=p.maxMiles; $('together').checked=p.together;
+  $('level').value=p.level; $('vip').value=p.vip; $('delivery').value=p.delivery; $('avoidObs').checked=p.avoidObstructed;
+  $('useCrowd').checked=S.useCrowd; $('mode').value=S.mode;
+}
+function readForm(){
+  S.profile = {genres:GENRES.filter(g=>$(gid(g)).checked),
+    maxPrice:Math.max(1,+$('maxPrice').value||1), qty:Math.max(1,Math.round(+$('qty').value||1)), maxMiles:Math.max(1,+$('maxMiles').value||1),
+    together:$('together').checked, level:$('level').value, vip:$('vip').value, delivery:$('delivery').value, avoidObstructed:$('avoidObs').checked};
+  S.useCrowd=$('useCrowd').checked; S.mode=$('mode').value;
+  try{ localStorage.setItem(STORE, JSON.stringify(S.profile)); }catch(e){}
+}
+function compute(){
+  const ev = Object.fromEntries(S.data.events.map(e=>[e.id,e]));
+  const k = +S.mode;
+  const rows = S.data.listings.filter(L=>ev[L.event]).map(L=>{
+    const E = ev[L.event];
+    const res = runFilter(L,E,S.profile,S.data.ratings,S.useCrowd);
+    const pri = runFilter(L,E,S.profile,[],false);
+    return {L,E,res,score:res.v.mu-k*res.v.sd,score0:pri.v.mu-k*pri.v.sd};
+  });
+  const order = (a,b,key)=> (a.res.excluded.length>0)-(b.res.excluded.length>0) || b[key]-a[key];
+  const prRank = Object.fromEntries([...rows].sort((a,b)=>order(a,b,'score0')).map((r,i)=>[r.L.id,i+1]));
+  rows.sort((a,b)=>order(a,b,'score'));
+  rows.forEach((r,i)=>{ r.rank=i+1; r.moved=prRank[r.L.id]-(i+1); });
+  return rows;
+}
+const pct = v => Math.max(0,Math.min(1,v/10))*100;
+function band(cls,mu,sd){ const a=pct(mu-sd), b=pct(mu+sd); return `<i class="${cls}" style="left:${a}%;width:${Math.max(1,b-a)}%"></i><em class="${cls}" style="left:${pct(mu)}%"></em>`; }
+const okUrl = u => /^https:\/\//.test(u||'');
+function render(){
+  const rows = compute();
+  if(!rows.find(r=>r.L.id===S.sel) && rows[0]) S.sel=rows[0].L.id;
+  $('list').innerHTML = rows.map(r=>{
+    const {L,E,res}=r, out=res.excluded.length>0, live=L.kind==='event-level';
+    const mv = !S.useCrowd||out||!r.moved ? '' : r.moved>0?`up ${r.moved}`:`down ${-r.moved}`;
+    const tags = [L.platform, LVL[L.level]||'Section unknown', ({instant:'Mobile tickets',dayof:'Day-of pickup'})[L.delivery]||'Pickup unknown']
+      .map(t=>`<span class="tag">${esc(t)}</span>`).join('')
+      + (L.vip?'<span class="tag">Premium</span>':'') + (L.obstructed?'<span class="tag warn">Partial view</span>':'')
+      + (L.together===false?'<span class="tag warn">May not be together</span>':'')
+      + (L.price==null?'<span class="tag warn">Price unknown</span>':'')
+      + res.excluded.map(t=>`<span class="tag warn">${esc(t)}</span>`).join('');
+    const price = L.price==null?'Price not listed':`${live?'From ':''}$${esc(L.price)} each`;
+    const links = Array.isArray(L.tickets)&&L.tickets.length ? '<br>Tickets: '+L.tickets.filter(t=>okUrl(t.link)).slice(0,5).map(t=>`<a href="${esc(t.link)}" target="_blank" rel="noopener">${esc(t.source||'link')}</a>`).join(', ')
+      : okUrl(L.url) ? ` · <a href="${esc(L.url)}" target="_blank" rel="noopener">open on ${esc(L.platform)}</a>` : '';
+    return `<div class="stub${L.id===S.sel?' sel':''}${out?' out':''}" tabindex="0" role="button" data-id="${esc(L.id)}" aria-label="Rank ${r.rank}, ${esc(E.artist)}, ${esc(L.platform)}">
+      <div class="rk">${out?'–':r.rank}<small>${mv}</small></div>
+      <div class="who"><b>${esc(E.artist)}</b><span>${esc(L.when||E.date)} · ${esc(E.venue)}${E.miles==null?'':' · '+esc(E.miles)+' mi'}<br>${live?'':esc(L.section)+' · '}${price}${live?'':' · '+esc(L.seller)}${links}</span><div>${tags}</div></div>
+      <div class="val"><div class="num"><span>Value ${S.mode==='1'?'(cautious)':''}</span><b>${f1(r.score)}</b></div>
+        <div class="track">${band('p',res.v0.mu,res.v0.sd)}${S.useCrowd?band('q',res.v.mu,res.v.sd):''}</div>
+        <div class="num"><span>prior ${f1(res.v0.mu)} ± ${f1(res.v0.sd)}</span><span>${S.useCrowd?`now ${f1(res.v.mu)} ± ${f1(res.v.sd)}`:''}</span></div></div></div>`;
+  }).join('') || '<p>No listings loaded.</p>';
+  renderDetail(rows.find(r=>r.L.id===S.sel));
+}
+function renderDetail(r){
+  if(!r){ $('dims').innerHTML=''; $('log').innerHTML=''; $('rt').innerHTML=''; return; }
+  const {L,E,res}=r, live=L.kind==='event-level';
+  $('selTitle').textContent = `Ratings update: ${E.artist}, ${L.platform}${live?'':`, ${L.section}`}`;
+  $('selSum').textContent = res.log.length
+    ? `${res.log.length} ratings moved this listing's value from ${f1(res.v0.mu)} to ${f1(res.v.mu)} and cut its uncertainty from ±${f1(res.v0.sd)} to ±${f1(res.v.sd)}. It ranks #${r.rank}${r.moved?`, ${r.moved>0?'up':'down'} ${Math.abs(r.moved)} from the profile-only ranking`:''}.`
+    : S.useCrowd ? 'No ratings reach this listing yet, so it keeps its prior. Add critic or audience scores on the right.' : 'Act two is off, so this is the profile-only prior. Turn on ratings above to see the update.';
+  if(res.excluded.length) $('selSum').textContent += ` Excluded: ${res.excluded.join(', ')}.`;
+  $('dims').innerHTML = DIMS.map((k,i)=>{
+    const m0=res.x0[i], s0=Math.sqrt(res.P0[i][i]), m=res.x[i], s=Math.sqrt(res.P[i][i]);
+    return `<div class="dim"><b>${LABEL[k]}</b><div class="track">${band('p',m0,s0)}${S.useCrowd?band('q',m,s):''}</div><span class="s">${f1(m0)} ±${f1(s0)}${S.useCrowd?` → <b>${f1(m)}</b> ±${f1(s)}`:''}</span></div>`;
+  }).join('');
+  $('log').innerHTML = res.log.length ? `<thead><tr><th>Rating</th><th>z</th><th>Predicted Hx</th><th>Innovation</th><th>R</th><th>Gain on main dim</th></tr></thead><tbody>`+
+    res.log.map(l=>{ const H=H_ROWS[l.r.type], main=H.indexOf(Math.max(...H));
+      return `<tr><td>${TYPES[l.r.type]} · ${esc(l.r.target.split(':')[0])}</td><td class="n">${f1(l.z)}</td><td class="n">${f1(l.pred)}</td><td class="n ${l.y>=0?'up':'down'}">${l.y>=0?'+':''}${f1(l.y)}</td><td class="n">${l.R.toFixed(2)}</td><td class="n">${l.K[main].toFixed(2)}</td></tr>`;}).join('')+'</tbody>'
+    : '<tbody><tr><td>No updates applied.</td></tr></tbody>';
+  const keys = keysOf(L);
+  const mine = S.data.ratings.filter(x=>keys.includes(x.target));
+  const tname = t=>{ const [k,...v]=t.split(':'); const s=v.join(':'); return k==='event'?`Show: ${E.artist}`:k==='platform'?`Site: ${s}`:k==='seller'?`Seller: ${s}`:k==='section'?(live?'Any seat':L.section):'This listing'; };
+  $('rt').innerHTML = `<thead><tr><th>Type</th><th>About</th><th>Stars</th><th>Count</th><th>Spread</th><th>Verified</th><th>Age (days)</th><th></th></tr></thead><tbody>`+
+    mine.map(x=>`<tr data-r="${esc(x.id)}"><td>${TYPES[x.type]||esc(x.type)}</td><td>${esc(tname(x.target))}</td>
+      <td><input type="number" id="rm-${esc(x.id)}" data-f="mean" min="1" max="5" step="0.1" value="${esc(x.mean)}" aria-label="Stars"></td>
+      <td><input type="number" id="rn-${esc(x.id)}" data-f="n" min="1" step="1" value="${esc(x.n)}" aria-label="Count"></td>
+      <td><input type="number" id="rs-${esc(x.id)}" data-f="sd" min="0" max="2" step="0.1" value="${esc(x.sd)}" aria-label="Spread"></td>
+      <td><input type="checkbox" id="rv-${esc(x.id)}" data-f="verified" ${x.verified?'checked':''} aria-label="Verified"></td>
+      <td><input type="number" id="ra-${esc(x.id)}" data-f="age" min="0" step="1" value="${esc(x.age||0)}" aria-label="Age in days"></td>
+      <td><button class="small ghost" data-del="${esc(x.id)}">Remove</button></td></tr>`).join('')+'</tbody>';
+  $('newTarget').innerHTML = keys.map(k=>`<option value="${esc(k)}">${esc(tname(k))}</option>`).join('');
+}
+const plain = d => JSON.parse(JSON.stringify(d,(k,v)=>k==='rawRows'?undefined:v));
+function fillJson(){
+  $('json').value = JSON.stringify(plain(S.data),null,1);
+  $('srcNote').textContent = S.data.source==='live'
+    ? `Live performances fetched ${new Date(S.data.fetchedAt).toLocaleDateString()}; prices may have changed since. Ratings are the ones added here.`
+    : 'Sample shows, theaters, sellers and ratings are made up for this demo.';
+}
+function snapshot(){ return {data:S.data,profile:S.profile,useCrowd:S.useCrowd,mode:S.mode,sel:S.sel}; }
+
+// Broadway show types from a listing's words (overrides the concert genre guess).
+function showType(t){
+  t=t||''; return /revival/i.test(t)?'revival':/musical/i.test(t)?'musical':/comed/i.test(t)?'comedy':/family|kids|children/i.test(t)?'family':/\bplay\b|drama/i.test(t)?'play':'other';
+}
+function loadData(d,msgEl){
+  if(!d||!Array.isArray(d.events)||!Array.isArray(d.listings)) throw new Error('needs events and listings arrays.');
+  if(!Array.isArray(d.ratings)) d.ratings=[];
+  let kept=0;
+  if(d.source==='live'){ const own=S.data.ratings.filter(r=>r.target.startsWith('platform:')&&!d.ratings.some(x=>x.id===r.id)); kept=own.length; d.ratings=[...own,...d.ratings]; }
+  const num=v=>v==null||v===''||!isFinite(+v)?null:+v;
+  d.listings.forEach(L=>{ if(L.splits!=null&&!Array.isArray(L.splits)) L.splits=[1,2,3,4]; L.price=num(L.price); });
+  d.events.forEach(E=>{ E.miles=num(E.miles); });
+  S.data=d; S.sel=null; render(); fillJson();
+  const noPrice=d.listings.filter(l=>l.price==null).length;
+  const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+  msgEl.textContent=`Loaded ${pl(d.listings.length,'listing')} for ${pl(d.events.length,'performance')}${noPrice?`, ${noPrice} with no price listed`:''}.${kept?` Kept ${kept} ticketing-site ratings.`:''}`;
+}
+function isRaw(o){ return o && (Array.isArray(o.events_results) || o._embedded || (Array.isArray(o.events) && !Array.isArray(o.listings)) || (o.error && !o.listings)); }
+function ingest(o,add,msgEl){
+  if(o.error) throw new Error(`the search answered "${o.error}"`);
+  let rows = o.events_results ? Feed.fromSerpApi(o) : o._embedded ? Feed.fromTicketmaster(o,{lat:NaN,lon:NaN}) : Feed.fromSeatGeek(o,{lat:NaN,lon:NaN});
+  if(o.events_results) rows.forEach((r,i)=>{ const e=o.events_results[i]; r.genre=showType([e.type,e.title,e.description].join(' ')); });
+  if(!rows.length) throw new Error('it holds no events. Try other search words.');
+  if(add && S.data.source==='live' && Array.isArray(S.data.rawRows)){
+    const seen=new Set(rows.map(r=>r.platform+'|'+r.sourceId));
+    rows=[...S.data.rawRows.filter(r=>!seen.has(r.platform+'|'+r.sourceId)),...rows];
+  }
+  const d=Feed.build(rows); d.rawRows=rows;
+  loadData(d,msgEl);
+}
+function readAny(text,add,msgEl){
+  let o; try{ o=JSON.parse(text.trim()); }catch(e){ throw new Error("that isn't complete JSON. Copy the whole page of text, from the first { to the last }."); }
+  if(o && o.data && Array.isArray(o.data.listings)){      // a file saved from this page
+    if(o.profile){ S.profile=Object.assign(clone(DEF_PROFILE),o.profile); writeForm(); }
+    return loadData(o.data,msgEl);
+  }
+  isRaw(o) ? ingest(o,add,msgEl) : loadData(o,msgEl);
+}
+function serpUrl(){
+  const q=`${$('sWhat').value.trim()||'Broadway shows'} ${$('sCity').value.trim()||'New York, NY'}`;
+  return `https://serpapi.com/search.json?engine=google_events&q=${encodeURIComponent(q).replace(/%20/g,'+')}&start=${$('sPage').value}&api_key=YOUR_KEY`;
+}
+function showUrl(){ $('sUrl').textContent=serpUrl(); }
+
+document.querySelector('aside').addEventListener('input',()=>{ readForm(); render(); });
+document.querySelector('aside').addEventListener('change',()=>{ readForm(); render(); });
+$('useCrowd').addEventListener('change',()=>{ readForm(); render(); });
+$('mode').addEventListener('change',()=>{ readForm(); render(); });
+const pick = el=>{ if(el.closest('a')) return; const s=el.closest('.stub'); if(s){ S.sel=s.dataset.id; render(); } };
+$('list').addEventListener('click',e=>pick(e.target));
+$('list').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(e.target); } });
+$('rt').addEventListener('change',e=>{
+  const tr=e.target.closest('tr[data-r]'); if(!tr) return;
+  const r=S.data.ratings.find(x=>x.id===tr.dataset.r); const f=e.target.dataset.f; if(!r||!f) return;
+  if(f==='verified') r.verified=e.target.checked;
+  else { let v=+e.target.value; if(!isFinite(v)) return;
+    if(f==='mean') v=Math.max(1,Math.min(5,v)); if(f==='n') v=Math.max(1,Math.round(v)); if(f==='sd'||f==='age') v=Math.max(0,v);
+    r[f]=v; }
+  render(); fillJson();
+});
+$('rt').addEventListener('click',e=>{
+  const id=e.target.dataset.del; if(!id) return;
+  S.data.ratings=S.data.ratings.filter(x=>x.id!==id); render(); fillJson();
+});
+$('addR').addEventListener('click',()=>{
+  S.data.ratings.push({id:'r'+Date.now(),type:$('newType').value,target:$('newTarget').value,mean:4,n:10,sd:0.8,verified:true,age:0});
+  render(); fillJson();
+});
+['sCity','sWhat','sPage'].forEach(i=>$(i).addEventListener('input',showUrl));
+$('sPage').addEventListener('change',()=>{ showUrl(); if($('sPage').value!=='0') $('addMore').checked=true; });
+$('copyUrl').addEventListener('click',async()=>{
+  try{ await navigator.clipboard.writeText(serpUrl()); $('copiedU').textContent='Copied. Now open Safari.'; }
+  catch(e){ $('copiedU').textContent='Copy was blocked here; press and hold the link text to copy it.'; }
+});
+$('convert').addEventListener('click',()=>{
+  try{ readAny($('rawPaste').value,$('addMore').checked,$('rawMsg')); $('rawPaste').value=''; $('addMore').checked=true;
+    $('rawMsg').textContent+=' Scroll up to the ranking to see them.'; }
+  catch(err){ $('rawMsg').textContent='Could not use that: '+err.message; }
+});
+$('liveFile').addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{ readAny(await f.text(),false,$('fileMsg')); }
+  catch(err){ $('fileMsg').textContent='Could not read that file: '+err.message; }
+});
+$('applyJson').addEventListener('click',()=>{
+  try{ readAny($('json').value,false,$('jsonMsg')); }
+  catch(err){ $('jsonMsg').textContent='Could not read that JSON: '+err.message; }
+});
+$('resetJson').addEventListener('click',()=>{ S.data=clone(SAMPLE); S.sel=null; fillJson(); render(); $('jsonMsg').textContent='Sample shows restored.'; });
+// ---- About view on #about ----
+function route(){
+  const ab = location.hash==='#about';
+  $('aboutView').hidden=!ab; $('appView').hidden=ab;
+  if(ab){ aboutExample(); scrollTo(0,0); }
+  else if(location.hash.length>1){ document.getElementById(location.hash.slice(1))?.scrollIntoView(); }
+}
+addEventListener('hashchange',route);
+// A real pair from the data: the same seats on two sites, if there is one.
+function aboutExample(){
+  const rows=compute(), el=$('aboutEx');
+  let best=null;
+  for(const a of rows) for(const b of rows){
+    if(a===b||a.L.event!==b.L.event||a.L.section!==b.L.section||a.L.platform===b.L.platform||a.L.kind==='event-level'||a.L.price==null||b.L.price==null) continue;
+    if(a.rank<b.rank && (!best||b.L.price-a.L.price>best[1].L.price-best[0].L.price)) best=[a,b];
+  }
+  if(!best){ el.hidden=true; return; }
+  const [a,b]=best, why=[];
+  if(b.L.price>a.L.price) why.push(`costs $${Math.round(b.L.price-a.L.price)} more a ticket`);
+  if(b.res.x[2]<a.res.x[2]-1) why.push(`comes from a seller with weaker or fewer reviews`);
+  else if(Math.sqrt(b.res.P[2][2])>Math.sqrt(a.res.P[2][2])+0.4) why.push(`has a seller the app knows less about`);
+  el.hidden=false;
+  el.innerHTML=`<h3>A real example from this page</h3><p>Same show, same seats: <b>${esc(a.E.artist)}</b>, ${esc(a.L.section)}. On ${esc(a.L.platform)} at $${esc(a.L.price)} it ranks <b>#${a.rank}</b>. On ${esc(b.L.platform)} at $${esc(b.L.price)} it ranks <b>#${b.rank}</b>${why.length?`, because that listing ${why.length>1?why.slice(0,-1).join(', ')+' and '+why[why.length-1]:why[0]}`:''}.</p>`;
+}
+$('hideWelcome').addEventListener('click',()=>{ $('welcome').hidden=true; try{ localStorage.setItem('bwayWelcomeSeen','1'); }catch(e){} });
+
+// ---- Save, copy, and showcase ----
+const savedFile = () => JSON.stringify({app:'broadway-ticket-ranker', savedAt:new Date().toISOString(), profile:S.profile, data:plain(S.data)}, null, 1);
+let DL=null, ART=null;
+if(window.claude?.use) $('saveFile').hidden=true;   // inside claude.ai, wait for the downloads capability
+window.claude?.use?.('downloads').then(d=>{ if(d){ DL=d; $('saveFile').hidden=false; } }).catch(()=>{});
+window.claude?.use?.('artifact').then(a=>{ if(a){ ART=a; $('pubWrap').hidden=false; } }).catch(()=>{});
+$('saveFile').addEventListener('click',async()=>{
+  if(!DL){   // standalone site: an ordinary browser download
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([savedFile()],{type:'application/json'}));
+    a.download='broadway-tickets.json'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000); $('fileMsg').textContent='Saved broadway-tickets.json to your downloads.'; return;
+  }
+  try{ await DL.save({filename:'broadway-tickets.json', data:savedFile()}); $('fileMsg').textContent='Saved broadway-tickets.json.'; }
+  catch(e){ const c=e&&e.code;
+    if(c==='declined') return;
+    if(c==='host_unavailable'||c==='unavailable'||c==='not_granted'||c==='capability_disabled'){ $('saveFile').hidden=true; $('fileMsg').textContent="Saving files isn't available here. Use Copy data and paste it into a note instead."; }
+    else $('fileMsg').textContent='Could not save the file. Try Copy data instead.'; }
+});
+$('copyData').addEventListener('click',async()=>{
+  try{ await navigator.clipboard.writeText(savedFile()); $('fileMsg').textContent='Copied. Paste it into a note to keep it; paste it into "Edit the data as JSON" to load it again.'; }
+  catch(e){ $('fileMsg').textContent='Copy was blocked here. The same data is in the JSON box below.'; }
+});
+$('pubBtn').addEventListener('click',async()=>{
+  $('pubBtn').disabled=true; $('pubMsg').textContent='Saving…';
+  try{
+    await ART.publish({'data/showcase.json':{content:savedFile(),contentType:'application/json'}});
+    $('pubMsg').textContent='Done. Anyone who opens this page now starts with these listings and this profile. Share it from the Share button on the page.';
+  }catch(e){ const c=e&&e.code;
+    $('pubMsg').textContent = c==='not_writer'||c==='not_granted'||c==='consent_required' ? 'Only the page owner can change what visitors see.'
+      : c==='capability_disabled'||c==='capability_removed' ? "Saving isn't available in this view. Open the page in claude.ai and try again."
+      : c==='conflict' ? 'The page just changed; it is reloading. Try again after it reloads.'
+      : 'Could not save just now. Try again in a minute.';
+    if(c==='not_writer'||c==='not_granted') $('pubWrap').hidden=true;
+  }finally{ $('pubBtn').disabled=false; }
+});
+
+$('copyCode').addEventListener('click',async()=>{
+  try{ await navigator.clipboard.writeText($('codeView').textContent); $('copied').textContent='Copied.'; }
+  catch(e){ $('copied').textContent='Copy was blocked here; select the code and copy it by hand.'; }
+});
+
+// Load the owner's showcase file first; fall back to the built-in sample.
+async function boot(saved){
+  if(!saved){ try{ const r=await fetch('data/showcase.json',{cache:'no-store'}); if(r.ok) SHOW=await r.json(); }catch(e){} }
+  start(saved);
+}
+window.claude?.hot?.snapshot?.(snapshot);
+window.claude?.hot?.ready ? window.claude.hot.ready(d=>boot(d&&d.data?d:null)) : boot(window.claude?.hot?.data&&window.claude.hot.data.data?window.claude.hot.data:null);
+}
+</script>
+</body>
+</html>
