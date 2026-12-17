@@ -1,13 +1,13 @@
 {
  "app": "broadway-ticket-ranker",
- "savedAt": "2026-12-17T05:32:09.133Z",
- "note": "Sample data: shows, theaters, resellers and ratings are made up.",
+ "savedAt": "2026-12-17T05:49:36.257Z",
+ "note": "Real musicals now running on Broadway. Dates, seats, prices, sellers and review scores are illustrative, not live quotes.",
  "profile": {
   "genres": [
    "musical",
    "revival"
   ],
-  "maxPrice": 250,
+  "maxPrice": 300,
   "qty": 2,
   "together": true,
   "maxMiles": 5,
@@ -20,53 +20,69 @@
   "events": [
    {
     "id": "E1",
-    "artist": "The Lamplighter's Daughter",
+    "artist": "Hamilton",
     "genre": "musical",
-    "venue": "Calloway Theatre",
-    "miles": 2.1,
-    "date": "Fri Jan 8, 7 PM"
+    "venue": "Richard Rodgers Theatre",
+    "miles": 2.3,
+    "date": "Fri Dec 18, 8 PM"
    },
    {
     "id": "E2",
-    "artist": "A Quiet Inheritance",
-    "genre": "play",
-    "venue": "Linden Theatre",
-    "miles": 2.4,
-    "date": "Sat Jan 9, 8 PM"
+    "artist": "Wicked",
+    "genre": "musical",
+    "venue": "Gershwin Theatre",
+    "miles": 2.1,
+    "date": "Sat Dec 19, 2 PM"
    },
    {
     "id": "E3",
-    "artist": "Midnight on Eighth Avenue",
-    "genre": "musical",
-    "venue": "Harker Theatre",
-    "miles": 2.2,
-    "date": "Wed Jan 13, 7 PM"
+    "artist": "The Lion King",
+    "genre": "family",
+    "venue": "Minskoff Theatre",
+    "miles": 2.4,
+    "date": "Sun Dec 20, 3 PM"
    },
    {
     "id": "E4",
-    "artist": "Brass and Velvet",
-    "genre": "revival",
-    "venue": "Whitmore Theatre",
+    "artist": "Maybe Happy Ending",
+    "genre": "musical",
+    "venue": "Belasco Theatre",
     "miles": 2.6,
-    "date": "Sun Jan 10, 3 PM"
+    "date": "Tue Dec 22, 7 PM"
    },
    {
     "id": "E5",
-    "artist": "Sorry, Wrong Address",
+    "artist": "Operation Mincemeat",
     "genre": "comedy",
-    "venue": "Pell Street Theatre",
-    "miles": 2.3,
-    "date": "Thu Jan 14, 7 PM"
+    "venue": "John Golden Theatre",
+    "miles": 2.4,
+    "date": "Wed Dec 23, 7 PM"
+   },
+   {
+    "id": "E6",
+    "artist": "The Outsiders",
+    "genre": "musical",
+    "venue": "Bernard B. Jacobs Theatre",
+    "miles": 2.4,
+    "date": "Sat Dec 19, 8 PM"
+   },
+   {
+    "id": "E7",
+    "artist": "Chicago",
+    "genre": "revival",
+    "venue": "Ambassador Theatre",
+    "miles": 2.2,
+    "date": "Fri Dec 18, 8 PM"
    }
   ],
   "listings": [
    {
-    "id": "B1",
-    "platform": "Telecharge",
+    "id": "H1",
+    "platform": "Ticketmaster",
     "event": "E1",
-    "section": "Orchestra row K",
+    "section": "Orchestra row M",
     "level": "orchestra",
-    "price": 189,
+    "price": 329,
     "splits": [
      1,
      2,
@@ -76,15 +92,15 @@
     "vip": false,
     "obstructed": false,
     "delivery": "instant",
-    "seller": "Telecharge box office"
+    "seller": "Ticketmaster official"
    },
    {
-    "id": "B2",
+    "id": "H2",
     "platform": "StubHub",
     "event": "E1",
-    "section": "Orchestra row K",
+    "section": "Orchestra row M",
     "level": "orchestra",
-    "price": 246,
+    "price": 412,
     "splits": [
      2
     ],
@@ -92,14 +108,136 @@
     "vip": false,
     "obstructed": false,
     "delivery": "instant",
-    "seller": "StubHub reseller 77"
+    "seller": "StubHub reseller 4102"
    },
    {
-    "id": "B3",
-    "platform": "TodayTix",
+    "id": "H3",
+    "platform": "SeatGeek",
     "event": "E1",
-    "section": "Rear mezzanine row F",
+    "section": "Rear mezzanine row E",
     "level": "mezz-rear",
+    "price": 189,
+    "splits": [
+     2,
+     4
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "instant",
+    "seller": "SeatGeek reseller 218"
+   },
+   {
+    "id": "W1",
+    "platform": "Ticketmaster",
+    "event": "E2",
+    "section": "Front mezzanine row B",
+    "level": "mezz-front",
+    "price": 249,
+    "splits": [
+     1,
+     2,
+     4
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "instant",
+    "seller": "Ticketmaster official"
+   },
+   {
+    "id": "W2",
+    "platform": "TodayTix",
+    "event": "E2",
+    "section": "Orchestra side row T",
+    "level": "orchestra",
+    "price": 129,
+    "splits": [
+     1,
+     2
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": true,
+    "delivery": "instant",
+    "seller": "TodayTix"
+   },
+   {
+    "id": "W3",
+    "platform": "StubHub",
+    "event": "E2",
+    "section": "Rear mezzanine row K",
+    "level": "mezz-rear",
+    "price": 139,
+    "splits": [
+     2,
+     4
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "instant",
+    "seller": "StubHub reseller 977"
+   },
+   {
+    "id": "L1",
+    "platform": "Ticketmaster",
+    "event": "E3",
+    "section": "Orchestra row J",
+    "level": "orchestra",
+    "price": 279,
+    "splits": [
+     1,
+     2,
+     4
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "instant",
+    "seller": "Ticketmaster official"
+   },
+   {
+    "id": "L2",
+    "platform": "Broadway.com",
+    "event": "E3",
+    "section": "Mezzanine row D",
+    "level": "mezz-front",
+    "price": 219,
+    "splits": [
+     2,
+     4
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "instant",
+    "seller": "Broadway.com"
+   },
+   {
+    "id": "M1",
+    "platform": "Telecharge",
+    "event": "E4",
+    "section": "Orchestra row F",
+    "level": "orchestra",
+    "price": 239,
+    "splits": [
+     1,
+     2,
+     4
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "instant",
+    "seller": "Telecharge official"
+   },
+   {
+    "id": "M2",
+    "platform": "TodayTix",
+    "event": "E4",
+    "section": "Balcony row B",
+    "level": "balcony",
     "price": 99,
     "splits": [
      1,
@@ -114,45 +252,10 @@
     "seller": "TodayTix"
    },
    {
-    "id": "B4",
-    "platform": "TKTS",
-    "event": "E1",
-    "section": "Front mezzanine box",
-    "level": "mezz-front",
-    "price": 69,
-    "splits": [
-     1,
-     2
-    ],
-    "together": true,
-    "vip": false,
-    "obstructed": true,
-    "delivery": "dayof",
-    "seller": "TKTS booth"
-   },
-   {
-    "id": "B5",
-    "platform": "Telecharge",
-    "event": "E2",
-    "section": "Orchestra row G",
-    "level": "orchestra",
-    "price": 139,
-    "splits": [
-     1,
-     2,
-     4
-    ],
-    "together": true,
-    "vip": false,
-    "obstructed": false,
-    "delivery": "instant",
-    "seller": "Telecharge box office"
-   },
-   {
-    "id": "B6",
+    "id": "M3",
     "platform": "TodayTix",
-    "event": "E2",
-    "section": "Orchestra side rush",
+    "event": "E4",
+    "section": "Rush seats, location assigned",
     "level": "orchestra",
     "price": 45,
     "splits": [
@@ -166,113 +269,12 @@
     "seller": "TodayTix"
    },
    {
-    "id": "B7",
-    "platform": "SeatGeek",
-    "event": "E2",
-    "section": "Front mezzanine row B",
-    "level": "mezz-front",
-    "price": 122,
-    "splits": [
-     2,
-     4
-    ],
-    "together": true,
-    "vip": false,
-    "obstructed": false,
-    "delivery": "instant",
-    "seller": "Mezz Seat Exchange"
-   },
-   {
-    "id": "B8",
-    "platform": "Ticketmaster",
-    "event": "E3",
-    "section": "Front mezzanine row A",
-    "level": "mezz-front",
-    "price": 215,
-    "splits": [
-     2,
-     4
-    ],
-    "together": true,
-    "vip": true,
-    "obstructed": false,
-    "delivery": "instant",
-    "seller": "Ticketmaster box office"
-   },
-   {
-    "id": "B9",
-    "platform": "Broadway.com",
-    "event": "E3",
-    "section": "Orchestra row R",
-    "level": "orchestra",
-    "price": 168,
-    "splits": [
-     1,
-     2,
-     4
-    ],
-    "together": true,
-    "vip": false,
-    "obstructed": false,
-    "delivery": "instant",
-    "seller": "Broadway.com"
-   },
-   {
-    "id": "B10",
-    "platform": "StubHub",
-    "event": "E3",
-    "section": "Rear mezzanine row J",
-    "level": "mezz-rear",
-    "price": 88,
-    "splits": [
-     2
-    ],
-    "together": true,
-    "vip": false,
-    "obstructed": true,
-    "delivery": "instant",
-    "seller": "StubHub reseller 31"
-   },
-   {
-    "id": "B11",
+    "id": "O1",
     "platform": "Telecharge",
-    "event": "E4",
-    "section": "Orchestra row D premium",
-    "level": "orchestra",
-    "price": 299,
-    "splits": [
-     2
-    ],
-    "together": true,
-    "vip": true,
-    "obstructed": false,
-    "delivery": "instant",
-    "seller": "Telecharge box office"
-   },
-   {
-    "id": "B12",
-    "platform": "Broadway.com",
-    "event": "E4",
+    "event": "E5",
     "section": "Mezzanine row C",
     "level": "mezz-front",
-    "price": 132,
-    "splits": [
-     2,
-     4
-    ],
-    "together": true,
-    "vip": false,
-    "obstructed": false,
-    "delivery": "instant",
-    "seller": "Broadway.com"
-   },
-   {
-    "id": "B13",
-    "platform": "Ticketmaster",
-    "event": "E5",
-    "section": "Balcony row A",
-    "level": "balcony",
-    "price": 59,
+    "price": 159,
     "splits": [
      1,
      2,
@@ -282,24 +284,110 @@
     "vip": false,
     "obstructed": false,
     "delivery": "instant",
-    "seller": "Ticketmaster box office"
+    "seller": "Telecharge official"
    },
    {
-    "id": "B14",
-    "platform": "TodayTix",
+    "id": "O2",
+    "platform": "TKTS",
     "event": "E5",
-    "section": "Orchestra row M",
+    "section": "Orchestra row P",
     "level": "orchestra",
-    "price": 97,
+    "price": 119,
     "splits": [
      1,
-     3
+     2
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "dayof",
+    "seller": "TKTS booth"
+   },
+   {
+    "id": "O3",
+    "platform": "SeatGeek",
+    "event": "E5",
+    "section": "Mezzanine row C",
+    "level": "mezz-front",
+    "price": 205,
+    "splits": [
+     2
     ],
     "together": true,
     "vip": false,
     "obstructed": false,
     "delivery": "instant",
-    "seller": "TodayTix"
+    "seller": "SeatGeek reseller 63"
+   },
+   {
+    "id": "T1",
+    "platform": "Telecharge",
+    "event": "E6",
+    "section": "Orchestra row H",
+    "level": "orchestra",
+    "price": 199,
+    "splits": [
+     1,
+     2,
+     4
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "instant",
+    "seller": "Telecharge official"
+   },
+   {
+    "id": "T2",
+    "platform": "TKTS",
+    "event": "E6",
+    "section": "Rear mezzanine row G",
+    "level": "mezz-rear",
+    "price": 89,
+    "splits": [
+     1,
+     2
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "dayof",
+    "seller": "TKTS booth"
+   },
+   {
+    "id": "C1",
+    "platform": "Telecharge",
+    "event": "E7",
+    "section": "Orchestra row K",
+    "level": "orchestra",
+    "price": 149,
+    "splits": [
+     1,
+     2,
+     4
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "instant",
+    "seller": "Telecharge official"
+   },
+   {
+    "id": "C2",
+    "platform": "TKTS",
+    "event": "E7",
+    "section": "Mezzanine row A",
+    "level": "mezz-front",
+    "price": 79,
+    "splits": [
+     1,
+     2
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "dayof",
+    "seller": "TKTS booth"
    }
   ],
   "ratings": [
@@ -307,18 +395,18 @@
     "id": "r1",
     "type": "critics",
     "target": "event:E1",
-    "mean": 4.6,
-    "n": 22,
-    "sd": 0.5,
+    "mean": 4.9,
+    "n": 30,
+    "sd": 0.3,
     "verified": true,
-    "age": 200
+    "age": 365
    },
    {
     "id": "r2",
     "type": "audience",
     "target": "event:E1",
     "mean": 4.8,
-    "n": 3100,
+    "n": 9000,
     "sd": 0.5,
     "verified": true,
     "age": 30
@@ -327,19 +415,19 @@
     "id": "r3",
     "type": "critics",
     "target": "event:E2",
-    "mean": 4.7,
-    "n": 18,
-    "sd": 0.4,
+    "mean": 3.6,
+    "n": 25,
+    "sd": 0.9,
     "verified": true,
-    "age": 90
+    "age": 365
    },
    {
     "id": "r4",
     "type": "audience",
     "target": "event:E2",
-    "mean": 4.2,
-    "n": 600,
-    "sd": 0.9,
+    "mean": 4.8,
+    "n": 12000,
+    "sd": 0.5,
     "verified": true,
     "age": 30
    },
@@ -347,39 +435,39 @@
     "id": "r5",
     "type": "critics",
     "target": "event:E3",
-    "mean": 3.4,
-    "n": 20,
-    "sd": 0.9,
+    "mean": 4.4,
+    "n": 25,
+    "sd": 0.6,
     "verified": true,
-    "age": 150
+    "age": 365
    },
    {
     "id": "r6",
     "type": "audience",
     "target": "event:E3",
-    "mean": 4.5,
-    "n": 2400,
-    "sd": 0.7,
+    "mean": 4.8,
+    "n": 11000,
+    "sd": 0.5,
     "verified": true,
-    "age": 20
+    "age": 30
    },
    {
     "id": "r7",
     "type": "critics",
     "target": "event:E4",
-    "mean": 4,
-    "n": 15,
-    "sd": 0.7,
+    "mean": 4.8,
+    "n": 30,
+    "sd": 0.4,
     "verified": true,
-    "age": 60
+    "age": 365
    },
    {
     "id": "r8",
     "type": "audience",
     "target": "event:E4",
-    "mean": 4.3,
-    "n": 800,
-    "sd": 0.8,
+    "mean": 4.8,
+    "n": 2500,
+    "sd": 0.5,
     "verified": true,
     "age": 30
    },
@@ -387,24 +475,64 @@
     "id": "r9",
     "type": "critics",
     "target": "event:E5",
-    "mean": 3.8,
-    "n": 12,
-    "sd": 0.8,
+    "mean": 4.5,
+    "n": 28,
+    "sd": 0.6,
     "verified": true,
-    "age": 40
+    "age": 365
    },
    {
     "id": "r10",
     "type": "audience",
     "target": "event:E5",
-    "mean": 4,
-    "n": 150,
-    "sd": 1,
+    "mean": 4.8,
+    "n": 1800,
+    "sd": 0.5,
     "verified": true,
-    "age": 20
+    "age": 30
    },
    {
     "id": "r11",
+    "type": "critics",
+    "target": "event:E6",
+    "mean": 4,
+    "n": 30,
+    "sd": 0.8,
+    "verified": true,
+    "age": 365
+   },
+   {
+    "id": "r12",
+    "type": "audience",
+    "target": "event:E6",
+    "mean": 4.7,
+    "n": 2600,
+    "sd": 0.6,
+    "verified": true,
+    "age": 30
+   },
+   {
+    "id": "r13",
+    "type": "critics",
+    "target": "event:E7",
+    "mean": 4.2,
+    "n": 20,
+    "sd": 0.7,
+    "verified": true,
+    "age": 365
+   },
+   {
+    "id": "r14",
+    "type": "audience",
+    "target": "event:E7",
+    "mean": 4.5,
+    "n": 5000,
+    "sd": 0.7,
+    "verified": true,
+    "age": 30
+   },
+   {
+    "id": "r15",
     "type": "site",
     "target": "platform:Telecharge",
     "mean": 3.6,
@@ -414,7 +542,7 @@
     "age": 60
    },
    {
-    "id": "r12",
+    "id": "r16",
     "type": "site",
     "target": "platform:Ticketmaster",
     "mean": 3.4,
@@ -424,7 +552,7 @@
     "age": 60
    },
    {
-    "id": "r13",
+    "id": "r17",
     "type": "site",
     "target": "platform:TodayTix",
     "mean": 4.4,
@@ -434,7 +562,7 @@
     "age": 60
    },
    {
-    "id": "r14",
+    "id": "r18",
     "type": "site",
     "target": "platform:Broadway.com",
     "mean": 4,
@@ -444,7 +572,7 @@
     "age": 60
    },
    {
-    "id": "r15",
+    "id": "r19",
     "type": "site",
     "target": "platform:TKTS",
     "mean": 4.1,
@@ -454,7 +582,7 @@
     "age": 60
    },
    {
-    "id": "r16",
+    "id": "r20",
     "type": "site",
     "target": "platform:StubHub",
     "mean": 3.3,
@@ -464,7 +592,7 @@
     "age": 60
    },
    {
-    "id": "r17",
+    "id": "r21",
     "type": "site",
     "target": "platform:SeatGeek",
     "mean": 3.9,
@@ -474,9 +602,9 @@
     "age": 60
    },
    {
-    "id": "r18",
+    "id": "r22",
     "type": "seller",
-    "target": "seller:Telecharge box office",
+    "target": "seller:Telecharge official",
     "mean": 4.8,
     "n": 4000,
     "sd": 0.4,
@@ -484,9 +612,9 @@
     "age": 90
    },
    {
-    "id": "r19",
+    "id": "r23",
     "type": "seller",
-    "target": "seller:Ticketmaster box office",
+    "target": "seller:Ticketmaster official",
     "mean": 4.7,
     "n": 3000,
     "sd": 0.5,
@@ -494,9 +622,9 @@
     "age": 90
    },
    {
-    "id": "r20",
+    "id": "r24",
     "type": "seller",
-    "target": "seller:StubHub reseller 77",
+    "target": "seller:StubHub reseller 4102",
     "mean": 2.9,
     "n": 14,
     "sd": 1.5,
@@ -504,71 +632,31 @@
     "age": 20
    },
    {
-    "id": "r21",
+    "id": "r25",
     "type": "seller",
-    "target": "seller:StubHub reseller 31",
-    "mean": 4.4,
-    "n": 90,
+    "target": "seller:StubHub reseller 977",
+    "mean": 4.3,
+    "n": 120,
+    "sd": 0.7,
+    "verified": true,
+    "age": 30
+   },
+   {
+    "id": "r26",
+    "type": "seller",
+    "target": "seller:SeatGeek reseller 218",
+    "mean": 4.5,
+    "n": 210,
     "sd": 0.6,
     "verified": true,
     "age": 30
    },
    {
-    "id": "r22",
-    "type": "seller",
-    "target": "seller:Mezz Seat Exchange",
-    "mean": 3.8,
-    "n": 40,
-    "sd": 0.9,
-    "verified": true,
-    "age": 45
-   },
-   {
-    "id": "r23",
-    "type": "seat",
-    "target": "section:E1/Orchestra row K",
-    "mean": 4.6,
-    "n": 30,
-    "sd": 0.5,
-    "verified": true,
-    "age": 60
-   },
-   {
-    "id": "r24",
-    "type": "seat",
-    "target": "section:E1/Rear mezzanine row F",
-    "mean": 3.9,
-    "n": 25,
-    "sd": 0.8,
-    "verified": true,
-    "age": 60
-   },
-   {
-    "id": "r25",
-    "type": "seat",
-    "target": "section:E1/Front mezzanine box",
-    "mean": 2.6,
-    "n": 12,
-    "sd": 1.1,
-    "verified": true,
-    "age": 90
-   },
-   {
-    "id": "r26",
-    "type": "seat",
-    "target": "section:E2/Orchestra row G",
-    "mean": 4.5,
-    "n": 20,
-    "sd": 0.6,
-    "verified": true,
-    "age": 50
-   },
-   {
     "id": "r27",
-    "type": "seat",
-    "target": "section:E2/Orchestra side rush",
-    "mean": 3.2,
-    "n": 20,
+    "type": "seller",
+    "target": "seller:SeatGeek reseller 63",
+    "mean": 3.4,
+    "n": 22,
     "sd": 1.2,
     "verified": false,
     "age": 40
@@ -576,89 +664,179 @@
    {
     "id": "r28",
     "type": "seat",
-    "target": "section:E2/Front mezzanine row B",
-    "mean": 4.7,
-    "n": 18,
-    "sd": 0.4,
+    "target": "section:E1/Orchestra row M",
+    "mean": 4.6,
+    "n": 40,
+    "sd": 0.5,
     "verified": true,
-    "age": 50
+    "age": 60
    },
    {
     "id": "r29",
     "type": "seat",
-    "target": "section:E3/Front mezzanine row A",
-    "mean": 4.8,
-    "n": 40,
-    "sd": 0.4,
+    "target": "section:E1/Rear mezzanine row E",
+    "mean": 3.9,
+    "n": 35,
+    "sd": 0.7,
     "verified": true,
-    "age": 30
+    "age": 60
    },
    {
     "id": "r30",
     "type": "seat",
-    "target": "section:E3/Orchestra row R",
-    "mean": 3.9,
-    "n": 22,
-    "sd": 0.8,
+    "target": "section:E2/Front mezzanine row B",
+    "mean": 4.7,
+    "n": 50,
+    "sd": 0.4,
     "verified": true,
-    "age": 30
+    "age": 60
    },
    {
     "id": "r31",
     "type": "seat",
-    "target": "section:E3/Rear mezzanine row J",
-    "mean": 2.4,
-    "n": 16,
-    "sd": 1,
+    "target": "section:E2/Orchestra side row T",
+    "mean": 2.5,
+    "n": 30,
+    "sd": 1.1,
     "verified": true,
-    "age": 30
+    "age": 60
    },
    {
     "id": "r32",
     "type": "seat",
-    "target": "section:E4/Mezzanine row C",
-    "mean": 4.2,
-    "n": 15,
-    "sd": 0.7,
+    "target": "section:E2/Rear mezzanine row K",
+    "mean": 3.2,
+    "n": 45,
+    "sd": 0.9,
     "verified": true,
     "age": 60
    },
    {
     "id": "r33",
     "type": "seat",
-    "target": "section:E5/Balcony row A",
-    "mean": 3.5,
-    "n": 10,
-    "sd": 0.9,
+    "target": "section:E3/Orchestra row J",
+    "mean": 4.7,
+    "n": 45,
+    "sd": 0.4,
     "verified": true,
     "age": 60
    },
    {
     "id": "r34",
+    "type": "seat",
+    "target": "section:E3/Mezzanine row D",
+    "mean": 4.4,
+    "n": 30,
+    "sd": 0.6,
+    "verified": true,
+    "age": 60
+   },
+   {
+    "id": "r35",
+    "type": "seat",
+    "target": "section:E4/Orchestra row F",
+    "mean": 4.7,
+    "n": 25,
+    "sd": 0.4,
+    "verified": true,
+    "age": 60
+   },
+   {
+    "id": "r36",
+    "type": "seat",
+    "target": "section:E4/Balcony row B",
+    "mean": 3.4,
+    "n": 20,
+    "sd": 0.9,
+    "verified": true,
+    "age": 60
+   },
+   {
+    "id": "r37",
+    "type": "seat",
+    "target": "section:E5/Mezzanine row C",
+    "mean": 4.6,
+    "n": 22,
+    "sd": 0.5,
+    "verified": true,
+    "age": 60
+   },
+   {
+    "id": "r38",
+    "type": "seat",
+    "target": "section:E5/Orchestra row P",
+    "mean": 4,
+    "n": 18,
+    "sd": 0.8,
+    "verified": true,
+    "age": 60
+   },
+   {
+    "id": "r39",
+    "type": "seat",
+    "target": "section:E6/Orchestra row H",
+    "mean": 4.6,
+    "n": 25,
+    "sd": 0.5,
+    "verified": true,
+    "age": 60
+   },
+   {
+    "id": "r40",
+    "type": "seat",
+    "target": "section:E6/Rear mezzanine row G",
+    "mean": 3.9,
+    "n": 20,
+    "sd": 0.8,
+    "verified": true,
+    "age": 60
+   },
+   {
+    "id": "r41",
+    "type": "seat",
+    "target": "section:E7/Orchestra row K",
+    "mean": 4.3,
+    "n": 30,
+    "sd": 0.6,
+    "verified": true,
+    "age": 90
+   },
+   {
+    "id": "r42",
+    "type": "seat",
+    "target": "section:E7/Mezzanine row A",
+    "mean": 4.4,
+    "n": 25,
+    "sd": 0.6,
+    "verified": true,
+    "age": 90
+   },
+   {
+    "id": "r43",
     "type": "theater",
-    "target": "event:E3",
-    "mean": 2.8,
-    "n": 300,
+    "target": "event:E5",
+    "mean": 3.4,
+    "n": 200,
     "sd": 1,
     "verified": true,
     "age": 120
    },
    {
-    "id": "r35",
+    "id": "r44",
     "type": "theater",
-    "target": "event:E1",
-    "mean": 4.1,
-    "n": 350,
+    "target": "event:E2",
+    "mean": 4.2,
+    "n": 600,
     "sd": 0.8,
     "verified": true,
     "age": 120
    },
    {
-    "id": "r36",
+    "id": "r45",
     "type": "value",
-    "target": "listing:B6",
+    "target": "listing:M3",
     "mean": 4.8,
-    "n": 60,
+    "n": 80,
     "sd": 0.4,
     "verified": true,
     "age": 15

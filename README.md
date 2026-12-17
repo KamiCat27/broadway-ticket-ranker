@@ -30,4 +30,4 @@ The site never stores an API key. To get real listings, build a SerpApi Google E
 
 ## Disclaimer
 
-The sample shows, theaters, resellers and ratings are made up. This demo isn't affiliated with any ticket site, and real prices change constantly.
+The sample uses real musicals now running on Broadway, but its dates, seats, prices, resellers and review scores are illustrative, not live quotes. This demo isn't affiliated with any ticket site, and real prices change constantly.
