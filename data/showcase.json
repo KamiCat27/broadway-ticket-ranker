@@ -1,10 +1,11 @@
 {
  "app": "broadway-ticket-ranker",
- "savedAt": "2026-12-17T05:49:36.257Z",
- "note": "Real musicals now running on Broadway. Dates, seats, prices, sellers and review scores are illustrative, not live quotes.",
+ "savedAt": "2026-12-17T05:52:04.130Z",
+ "note": "Real musicals and plays now running on Broadway. Play critic scores come from Broadway Scorecard; dates, seats, prices, sellers and other review scores are illustrative, not live quotes.",
  "profile": {
   "genres": [
    "musical",
+   "play",
    "revival"
   ],
   "maxPrice": 300,
@@ -73,6 +74,46 @@
     "venue": "Ambassador Theatre",
     "miles": 2.2,
     "date": "Fri Dec 18, 8 PM"
+   },
+   {
+    "id": "E8",
+    "artist": "Oh, Mary!",
+    "genre": "comedy",
+    "venue": "Lyceum Theatre",
+    "miles": 2.3,
+    "date": "Tue Dec 22, 7 PM"
+   },
+   {
+    "id": "E9",
+    "artist": "Harry Potter and the Cursed Child",
+    "genre": "play",
+    "venue": "Lyric Theatre",
+    "miles": 2.4,
+    "date": "Sun Dec 20, 1 PM"
+   },
+   {
+    "id": "E10",
+    "artist": "Downstate",
+    "genre": "play",
+    "venue": "Booth Theatre",
+    "miles": 2.4,
+    "date": "Wed Dec 23, 7 PM"
+   },
+   {
+    "id": "E11",
+    "artist": "Much Ado About Nothing",
+    "genre": "revival",
+    "venue": "Winter Garden Theatre",
+    "miles": 2.1,
+    "date": "Sat Dec 26, 2 PM"
+   },
+   {
+    "id": "E12",
+    "artist": "A Few Good Men",
+    "genre": "revival",
+    "venue": "Vivian Beaumont Theater",
+    "miles": 1.2,
+    "date": "Fri Dec 18, 7:30 PM"
    }
   ],
   "listings": [
@@ -388,6 +429,234 @@
     "obstructed": false,
     "delivery": "dayof",
     "seller": "TKTS booth"
+   },
+   {
+    "id": "P1",
+    "platform": "Telecharge",
+    "event": "E8",
+    "section": "Orchestra row G",
+    "level": "orchestra",
+    "price": 189,
+    "splits": [
+     1,
+     2,
+     4
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "instant",
+    "seller": "Telecharge official"
+   },
+   {
+    "id": "P2",
+    "platform": "TodayTix",
+    "event": "E8",
+    "section": "Mezzanine row D",
+    "level": "mezz-front",
+    "price": 129,
+    "splits": [
+     1,
+     2,
+     4
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "instant",
+    "seller": "TodayTix"
+   },
+   {
+    "id": "P3",
+    "platform": "TKTS",
+    "event": "E8",
+    "section": "Orchestra row S",
+    "level": "orchestra",
+    "price": 99,
+    "splits": [
+     1,
+     2
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "dayof",
+    "seller": "TKTS booth"
+   },
+   {
+    "id": "P4",
+    "platform": "Ticketmaster",
+    "event": "E9",
+    "section": "Orchestra row L",
+    "level": "orchestra",
+    "price": 149,
+    "splits": [
+     1,
+     2,
+     4
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "instant",
+    "seller": "Ticketmaster official"
+   },
+   {
+    "id": "P5",
+    "platform": "StubHub",
+    "event": "E9",
+    "section": "Dress circle row C",
+    "level": "mezz-front",
+    "price": 119,
+    "splits": [
+     2,
+     4
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "instant",
+    "seller": "StubHub reseller 655"
+   },
+   {
+    "id": "P6",
+    "platform": "TodayTix",
+    "event": "E9",
+    "section": "Balcony row F",
+    "level": "balcony",
+    "price": 59,
+    "splits": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "instant",
+    "seller": "TodayTix"
+   },
+   {
+    "id": "P7",
+    "platform": "Telecharge",
+    "event": "E10",
+    "section": "Orchestra row E",
+    "level": "orchestra",
+    "price": 159,
+    "splits": [
+     1,
+     2,
+     4
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "instant",
+    "seller": "Telecharge official"
+   },
+   {
+    "id": "P8",
+    "platform": "TKTS",
+    "event": "E10",
+    "section": "Mezzanine row B",
+    "level": "mezz-front",
+    "price": 79,
+    "splits": [
+     1,
+     2
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "dayof",
+    "seller": "TKTS booth"
+   },
+   {
+    "id": "P9",
+    "platform": "Telecharge",
+    "event": "E11",
+    "section": "Orchestra row N",
+    "level": "orchestra",
+    "price": 219,
+    "splits": [
+     1,
+     2,
+     4
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "instant",
+    "seller": "Telecharge official"
+   },
+   {
+    "id": "P10",
+    "platform": "SeatGeek",
+    "event": "E11",
+    "section": "Orchestra row N",
+    "level": "orchestra",
+    "price": 289,
+    "splits": [
+     2
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "instant",
+    "seller": "SeatGeek reseller 309"
+   },
+   {
+    "id": "P11",
+    "platform": "TodayTix",
+    "event": "E11",
+    "section": "Mezzanine row L",
+    "level": "mezz-rear",
+    "price": 109,
+    "splits": [
+     1,
+     2,
+     4
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "instant",
+    "seller": "TodayTix"
+   },
+   {
+    "id": "P12",
+    "platform": "TodayTix",
+    "event": "E12",
+    "section": "Orchestra row D",
+    "level": "orchestra",
+    "price": 149,
+    "splits": [
+     1,
+     2
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "instant",
+    "seller": "TodayTix"
+   },
+   {
+    "id": "P13",
+    "platform": "SeatGeek",
+    "event": "E12",
+    "section": "Loge row B",
+    "level": "mezz-front",
+    "price": 169,
+    "splits": [
+     2,
+     4
+    ],
+    "together": true,
+    "vip": false,
+    "obstructed": false,
+    "delivery": "instant",
+    "seller": "SeatGeek reseller 47"
    }
   ],
   "ratings": [
@@ -840,6 +1109,256 @@
     "sd": 0.4,
     "verified": true,
     "age": 15
+   },
+   {
+    "id": "r46",
+    "type": "critics",
+    "target": "event:E8",
+    "mean": 4.52,
+    "n": 30,
+    "sd": 0.5,
+    "verified": true,
+    "age": 500
+   },
+   {
+    "id": "r47",
+    "type": "audience",
+    "target": "event:E8",
+    "mean": 4.7,
+    "n": 3000,
+    "sd": 0.6,
+    "verified": true,
+    "age": 30
+   },
+   {
+    "id": "r48",
+    "type": "critics",
+    "target": "event:E9",
+    "mean": 4.36,
+    "n": 30,
+    "sd": 0.6,
+    "verified": true,
+    "age": 365
+   },
+   {
+    "id": "r49",
+    "type": "audience",
+    "target": "event:E9",
+    "mean": 4.7,
+    "n": 8000,
+    "sd": 0.6,
+    "verified": true,
+    "age": 30
+   },
+   {
+    "id": "r50",
+    "type": "critics",
+    "target": "event:E10",
+    "mean": 4.48,
+    "n": 25,
+    "sd": 0.5,
+    "verified": true,
+    "age": 60
+   },
+   {
+    "id": "r51",
+    "type": "audience",
+    "target": "event:E10",
+    "mean": 4.3,
+    "n": 300,
+    "sd": 0.9,
+    "verified": true,
+    "age": 20
+   },
+   {
+    "id": "r52",
+    "type": "critics",
+    "target": "event:E11",
+    "mean": 4.12,
+    "n": 25,
+    "sd": 0.7,
+    "verified": true,
+    "age": 60
+   },
+   {
+    "id": "r53",
+    "type": "audience",
+    "target": "event:E11",
+    "mean": 4.5,
+    "n": 1500,
+    "sd": 0.7,
+    "verified": true,
+    "age": 20
+   },
+   {
+    "id": "r54",
+    "type": "critics",
+    "target": "event:E12",
+    "mean": 3.56,
+    "n": 22,
+    "sd": 0.8,
+    "verified": true,
+    "age": 60
+   },
+   {
+    "id": "r55",
+    "type": "audience",
+    "target": "event:E12",
+    "mean": 4,
+    "n": 600,
+    "sd": 0.9,
+    "verified": true,
+    "age": 20
+   },
+   {
+    "id": "r56",
+    "type": "seller",
+    "target": "seller:StubHub reseller 655",
+    "mean": 4.1,
+    "n": 80,
+    "sd": 0.8,
+    "verified": true,
+    "age": 30
+   },
+   {
+    "id": "r57",
+    "type": "seller",
+    "target": "seller:SeatGeek reseller 309",
+    "mean": 3.1,
+    "n": 18,
+    "sd": 1.3,
+    "verified": false,
+    "age": 30
+   },
+   {
+    "id": "r58",
+    "type": "seller",
+    "target": "seller:SeatGeek reseller 47",
+    "mean": 4.4,
+    "n": 150,
+    "sd": 0.6,
+    "verified": true,
+    "age": 30
+   },
+   {
+    "id": "r59",
+    "type": "seat",
+    "target": "section:E8/Orchestra row G",
+    "mean": 4.6,
+    "n": 25,
+    "sd": 0.5,
+    "verified": true,
+    "age": 60
+   },
+   {
+    "id": "r60",
+    "type": "seat",
+    "target": "section:E8/Mezzanine row D",
+    "mean": 4,
+    "n": 20,
+    "sd": 0.8,
+    "verified": true,
+    "age": 60
+   },
+   {
+    "id": "r61",
+    "type": "seat",
+    "target": "section:E9/Orchestra row L",
+    "mean": 4.6,
+    "n": 40,
+    "sd": 0.5,
+    "verified": true,
+    "age": 60
+   },
+   {
+    "id": "r62",
+    "type": "seat",
+    "target": "section:E9/Dress circle row C",
+    "mean": 4.5,
+    "n": 35,
+    "sd": 0.6,
+    "verified": true,
+    "age": 60
+   },
+   {
+    "id": "r63",
+    "type": "seat",
+    "target": "section:E9/Balcony row F",
+    "mean": 3.3,
+    "n": 30,
+    "sd": 1,
+    "verified": true,
+    "age": 60
+   },
+   {
+    "id": "r64",
+    "type": "seat",
+    "target": "section:E10/Orchestra row E",
+    "mean": 4.6,
+    "n": 15,
+    "sd": 0.5,
+    "verified": true,
+    "age": 30
+   },
+   {
+    "id": "r65",
+    "type": "seat",
+    "target": "section:E11/Orchestra row N",
+    "mean": 4.2,
+    "n": 30,
+    "sd": 0.7,
+    "verified": true,
+    "age": 30
+   },
+   {
+    "id": "r66",
+    "type": "seat",
+    "target": "section:E11/Mezzanine row L",
+    "mean": 3.5,
+    "n": 25,
+    "sd": 0.9,
+    "verified": true,
+    "age": 30
+   },
+   {
+    "id": "r67",
+    "type": "seat",
+    "target": "section:E12/Orchestra row D",
+    "mean": 4.7,
+    "n": 20,
+    "sd": 0.4,
+    "verified": true,
+    "age": 30
+   },
+   {
+    "id": "r68",
+    "type": "seat",
+    "target": "section:E12/Loge row B",
+    "mean": 4.5,
+    "n": 18,
+    "sd": 0.6,
+    "verified": true,
+    "age": 30
+   },
+   {
+    "id": "r69",
+    "type": "theater",
+    "target": "event:E8",
+    "mean": 3.3,
+    "n": 200,
+    "sd": 1,
+    "verified": true,
+    "age": 120
+   },
+   {
+    "id": "r70",
+    "type": "theater",
+    "target": "event:E9",
+    "mean": 4.3,
+    "n": 500,
+    "sd": 0.8,
+    "verified": true,
+    "age": 120
    }
   ]
  }

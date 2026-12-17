@@ -282,12 +282,12 @@ footer{font-size:13px;color:var(--mute)}
 <p>Each rating is treated like a slightly unreliable measurement. Three things decide how much it counts: how many people rated, how much they agreed, and whether they were verified buyers. Older reviews count a little less. Critic and audience scores are two separate witnesses for the same show, so when critics shrug and audiences rave, the answer lands in between.</p>
 <h3>How to show it off</h3>
 <p>Change the profile and watch the order shift. Tap any ticket to see its five scores move. Turn off "Act two" to see the ranking from your profile alone, then turn it back on to see what the reviews changed.</p>
-<p class="note">The shows are real musicals now running, but the dates, seats, prices, resellers and review scores in the demo are illustrative, not live quotes. The app isn't connected to any of these ticket sites, and real prices change constantly, so always check the seller before you buy.</p>
+<p class="note">The shows are real musicals and plays now running, but the dates, seats, prices, resellers and most review scores in the demo are illustrative, not live quotes. The app isn't connected to any of these ticket sites, and real prices change constantly, so always check the seller before you buy.</p>
 </div>
 </div>
 </div></section></article>
 
-<footer class="band"><div class="wrap">The shows and theaters are real; the dates, seats, prices, resellers and review scores are illustrative, not live quotes. Seller and site names refer to the real marketplaces whose listings you would compare; this demo isn't affiliated with any of them, and no show artwork or branding is used.</div></footer>
+<footer class="band"><div class="wrap">The shows and theaters are real, and play critic scores come from Broadway Scorecard; the dates, seats, prices, resellers and review scores are illustrative, not live quotes. Seller and site names refer to the real marketplaces whose listings you would compare; this demo isn't affiliated with any of them, and no show artwork or branding is used.</div></footer>
 
 <script id="conv">// Browser copy of the converters in fetch-tickets.mjs (fetchers are defined but never called here).
 window.Feed=(()=>{
@@ -622,7 +622,12 @@ events: [
  {id:'E4', artist:'Maybe Happy Ending', genre:'musical', venue:'Belasco Theatre', miles:2.6, date:'Tue Dec 22, 7 PM'},
  {id:'E5', artist:'Operation Mincemeat', genre:'comedy', venue:'John Golden Theatre', miles:2.4, date:'Wed Dec 23, 7 PM'},
  {id:'E6', artist:'The Outsiders', genre:'musical', venue:'Bernard B. Jacobs Theatre', miles:2.4, date:'Sat Dec 19, 8 PM'},
- {id:'E7', artist:'Chicago', genre:'revival', venue:'Ambassador Theatre', miles:2.2, date:'Fri Dec 18, 8 PM'}],
+ {id:'E7', artist:'Chicago', genre:'revival', venue:'Ambassador Theatre', miles:2.2, date:'Fri Dec 18, 8 PM'},
+ {id:'E8', artist:'Oh, Mary!', genre:'comedy', venue:'Lyceum Theatre', miles:2.3, date:'Tue Dec 22, 7 PM'},
+ {id:'E9', artist:'Harry Potter and the Cursed Child', genre:'play', venue:'Lyric Theatre', miles:2.4, date:'Sun Dec 20, 1 PM'},
+ {id:'E10', artist:'Downstate', genre:'play', venue:'Booth Theatre', miles:2.4, date:'Wed Dec 23, 7 PM'},
+ {id:'E11', artist:'Much Ado About Nothing', genre:'revival', venue:'Winter Garden Theatre', miles:2.1, date:'Sat Dec 26, 2 PM'},
+ {id:'E12', artist:'A Few Good Men', genre:'revival', venue:'Vivian Beaumont Theater', miles:1.2, date:'Fri Dec 18, 7:30 PM'}],
 listings: [
  {id:'H1',platform:'Ticketmaster',event:'E1',section:'Orchestra row M',level:'orchestra',price:329,splits:[1,2,4],together:true,vip:false,obstructed:false,delivery:'instant',seller:'Ticketmaster official'},
  {id:'H2',platform:'StubHub',event:'E1',section:'Orchestra row M',level:'orchestra',price:412,splits:[2],together:true,vip:false,obstructed:false,delivery:'instant',seller:'StubHub reseller 4102'},
@@ -641,7 +646,20 @@ listings: [
  {id:'T1',platform:'Telecharge',event:'E6',section:'Orchestra row H',level:'orchestra',price:199,splits:[1,2,4],together:true,vip:false,obstructed:false,delivery:'instant',seller:'Telecharge official'},
  {id:'T2',platform:'TKTS',event:'E6',section:'Rear mezzanine row G',level:'mezz-rear',price:89,splits:[1,2],together:true,vip:false,obstructed:false,delivery:'dayof',seller:'TKTS booth'},
  {id:'C1',platform:'Telecharge',event:'E7',section:'Orchestra row K',level:'orchestra',price:149,splits:[1,2,4],together:true,vip:false,obstructed:false,delivery:'instant',seller:'Telecharge official'},
- {id:'C2',platform:'TKTS',event:'E7',section:'Mezzanine row A',level:'mezz-front',price:79,splits:[1,2],together:true,vip:false,obstructed:false,delivery:'dayof',seller:'TKTS booth'}],
+ {id:'C2',platform:'TKTS',event:'E7',section:'Mezzanine row A',level:'mezz-front',price:79,splits:[1,2],together:true,vip:false,obstructed:false,delivery:'dayof',seller:'TKTS booth'},
+ {id:'P1',platform:'Telecharge',event:'E8',section:'Orchestra row G',level:'orchestra',price:189,splits:[1,2,4],together:true,vip:false,obstructed:false,delivery:'instant',seller:'Telecharge official'},
+ {id:'P2',platform:'TodayTix',event:'E8',section:'Mezzanine row D',level:'mezz-front',price:129,splits:[1,2,4],together:true,vip:false,obstructed:false,delivery:'instant',seller:'TodayTix'},
+ {id:'P3',platform:'TKTS',event:'E8',section:'Orchestra row S',level:'orchestra',price:99,splits:[1,2],together:true,vip:false,obstructed:false,delivery:'dayof',seller:'TKTS booth'},
+ {id:'P4',platform:'Ticketmaster',event:'E9',section:'Orchestra row L',level:'orchestra',price:149,splits:[1,2,4],together:true,vip:false,obstructed:false,delivery:'instant',seller:'Ticketmaster official'},
+ {id:'P5',platform:'StubHub',event:'E9',section:'Dress circle row C',level:'mezz-front',price:119,splits:[2,4],together:true,vip:false,obstructed:false,delivery:'instant',seller:'StubHub reseller 655'},
+ {id:'P6',platform:'TodayTix',event:'E9',section:'Balcony row F',level:'balcony',price:59,splits:[1,2,3,4],together:true,vip:false,obstructed:false,delivery:'instant',seller:'TodayTix'},
+ {id:'P7',platform:'Telecharge',event:'E10',section:'Orchestra row E',level:'orchestra',price:159,splits:[1,2,4],together:true,vip:false,obstructed:false,delivery:'instant',seller:'Telecharge official'},
+ {id:'P8',platform:'TKTS',event:'E10',section:'Mezzanine row B',level:'mezz-front',price:79,splits:[1,2],together:true,vip:false,obstructed:false,delivery:'dayof',seller:'TKTS booth'},
+ {id:'P9',platform:'Telecharge',event:'E11',section:'Orchestra row N',level:'orchestra',price:219,splits:[1,2,4],together:true,vip:false,obstructed:false,delivery:'instant',seller:'Telecharge official'},
+ {id:'P10',platform:'SeatGeek',event:'E11',section:'Orchestra row N',level:'orchestra',price:289,splits:[2],together:true,vip:false,obstructed:false,delivery:'instant',seller:'SeatGeek reseller 309'},
+ {id:'P11',platform:'TodayTix',event:'E11',section:'Mezzanine row L',level:'mezz-rear',price:109,splits:[1,2,4],together:true,vip:false,obstructed:false,delivery:'instant',seller:'TodayTix'},
+ {id:'P12',platform:'TodayTix',event:'E12',section:'Orchestra row D',level:'orchestra',price:149,splits:[1,2],together:true,vip:false,obstructed:false,delivery:'instant',seller:'TodayTix'},
+ {id:'P13',platform:'SeatGeek',event:'E12',section:'Loge row B',level:'mezz-front',price:169,splits:[2,4],together:true,vip:false,obstructed:false,delivery:'instant',seller:'SeatGeek reseller 47'}],
 ratings: [
  {id:'r1',type:'critics',target:'event:E1',mean:4.9,n:30,sd:0.3,verified:true,age:365},
  {id:'r2',type:'audience',target:'event:E1',mean:4.8,n:9000,sd:0.5,verified:true,age:30},
@@ -687,9 +705,34 @@ ratings: [
  {id:'r42',type:'seat',target:'section:E7/Mezzanine row A',mean:4.4,n:25,sd:0.6,verified:true,age:90},
  {id:'r43',type:'theater',target:'event:E5',mean:3.4,n:200,sd:1.0,verified:true,age:120},
  {id:'r44',type:'theater',target:'event:E2',mean:4.2,n:600,sd:0.8,verified:true,age:120},
- {id:'r45',type:'value',target:'listing:M3',mean:4.8,n:80,sd:0.4,verified:true,age:15}]
+ {id:'r45',type:'value',target:'listing:M3',mean:4.8,n:80,sd:0.4,verified:true,age:15},
+ {id:'r46',type:'critics',target:'event:E8',mean:4.52,n:30,sd:0.5,verified:true,age:500},
+ {id:'r47',type:'audience',target:'event:E8',mean:4.7,n:3000,sd:0.6,verified:true,age:30},
+ {id:'r48',type:'critics',target:'event:E9',mean:4.36,n:30,sd:0.6,verified:true,age:365},
+ {id:'r49',type:'audience',target:'event:E9',mean:4.7,n:8000,sd:0.6,verified:true,age:30},
+ {id:'r50',type:'critics',target:'event:E10',mean:4.48,n:25,sd:0.5,verified:true,age:60},
+ {id:'r51',type:'audience',target:'event:E10',mean:4.3,n:300,sd:0.9,verified:true,age:20},
+ {id:'r52',type:'critics',target:'event:E11',mean:4.12,n:25,sd:0.7,verified:true,age:60},
+ {id:'r53',type:'audience',target:'event:E11',mean:4.5,n:1500,sd:0.7,verified:true,age:20},
+ {id:'r54',type:'critics',target:'event:E12',mean:3.56,n:22,sd:0.8,verified:true,age:60},
+ {id:'r55',type:'audience',target:'event:E12',mean:4.0,n:600,sd:0.9,verified:true,age:20},
+ {id:'r56',type:'seller',target:'seller:StubHub reseller 655',mean:4.1,n:80,sd:0.8,verified:true,age:30},
+ {id:'r57',type:'seller',target:'seller:SeatGeek reseller 309',mean:3.1,n:18,sd:1.3,verified:false,age:30},
+ {id:'r58',type:'seller',target:'seller:SeatGeek reseller 47',mean:4.4,n:150,sd:0.6,verified:true,age:30},
+ {id:'r59',type:'seat',target:'section:E8/Orchestra row G',mean:4.6,n:25,sd:0.5,verified:true,age:60},
+ {id:'r60',type:'seat',target:'section:E8/Mezzanine row D',mean:4.0,n:20,sd:0.8,verified:true,age:60},
+ {id:'r61',type:'seat',target:'section:E9/Orchestra row L',mean:4.6,n:40,sd:0.5,verified:true,age:60},
+ {id:'r62',type:'seat',target:'section:E9/Dress circle row C',mean:4.5,n:35,sd:0.6,verified:true,age:60},
+ {id:'r63',type:'seat',target:'section:E9/Balcony row F',mean:3.3,n:30,sd:1.0,verified:true,age:60},
+ {id:'r64',type:'seat',target:'section:E10/Orchestra row E',mean:4.6,n:15,sd:0.5,verified:true,age:30},
+ {id:'r65',type:'seat',target:'section:E11/Orchestra row N',mean:4.2,n:30,sd:0.7,verified:true,age:30},
+ {id:'r66',type:'seat',target:'section:E11/Mezzanine row L',mean:3.5,n:25,sd:0.9,verified:true,age:30},
+ {id:'r67',type:'seat',target:'section:E12/Orchestra row D',mean:4.7,n:20,sd:0.4,verified:true,age:30},
+ {id:'r68',type:'seat',target:'section:E12/Loge row B',mean:4.5,n:18,sd:0.6,verified:true,age:30},
+ {id:'r69',type:'theater',target:'event:E8',mean:3.3,n:200,sd:1.0,verified:true,age:120},
+ {id:'r70',type:'theater',target:'event:E9',mean:4.3,n:500,sd:0.8,verified:true,age:120}]
 };
-const DEF_PROFILE = {genres:['musical','revival'],maxPrice:300,qty:2,together:true,maxMiles:5,level:'orchestra',vip:'indifferent',delivery:'instant',avoidObstructed:true};
+const DEF_PROFILE = {genres:['musical','play','revival'],maxPrice:300,qty:2,together:true,maxMiles:5,level:'orchestra',vip:'indifferent',delivery:'instant',avoidObstructed:true};
 const GENRES = ['musical','play','revival','comedy','family'];
 const LABEL = {seat:'Seat',show:'Show',seller:'Seller',site:'Site & pickup',fit:'Logistics fit'};
 const TYPES = {seat:'Seat view',critics:'Critic score',audience:'Audience score',seller:'Seller',site:'Ticketing site',theater:'Theater comfort',value:'Value for money',overall:'Overall listing'};
@@ -824,7 +867,7 @@ function fillJson(){
   $('json').value = JSON.stringify(plain(S.data),null,1);
   $('srcNote').textContent = S.data.source==='live'
     ? `Live performances fetched ${new Date(S.data.fetchedAt).toLocaleDateString()}; prices may have changed since. Ratings are the ones added here.`
-    : 'Real musicals now running on Broadway. Dates, seats, prices, sellers and review scores are illustrative examples, not live quotes.';
+    : 'Real musicals and plays now running on Broadway. Play critic scores come from Broadway Scorecard; dates, seats, prices, sellers and review scores are illustrative examples, not live quotes.';
 }
 function snapshot(){ return {data:S.data,profile:S.profile,useCrowd:S.useCrowd,mode:S.mode,sel:S.sel}; }
 
